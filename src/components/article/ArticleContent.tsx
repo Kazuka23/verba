@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import type { ContentMark, ContentNode } from '../../data';
 import { isEmptyContent } from '../../lib/content';
+import { pictureAddress } from '../../lib/picture-address';
 import { safeImageSource, safeLink } from '../../lib/safe-url';
 
 /**
@@ -84,7 +85,7 @@ function ContentImage({ attrs }: { attrs: Record<string, unknown> }) {
   return (
     <figure>
       <img
-        src={src}
+        src={pictureAddress(src)}
         alt={typeof attrs.alt === 'string' ? attrs.alt : ''}
         width={Number(attrs.width) || undefined}
         height={Number(attrs.height) || undefined}

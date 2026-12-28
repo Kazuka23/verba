@@ -85,6 +85,7 @@ export function Paper({ title, titleInvalid, onTitle, initialContent, onContent 
             rows={1}
             aria-label="Judul artikel"
             placeholder="Judul artikel"
+            maxLength={200}
             aria-invalid={titleInvalid}
             value={title}
             onChange={(event) => onTitle(event.target.value.replace(/\s*\n\s*/g, ' '))}

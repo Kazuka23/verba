@@ -4,6 +4,7 @@ import { Placeholder } from '@tiptap/extensions';
 import { DOMParser, type Node as EditorNode, type Slice } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { StarterKit } from '@tiptap/starter-kit';
+import { pictureAddress } from '../../../lib/picture-address';
 import { normalizeTypedLink, safeImageSource } from '../../../lib/safe-url';
 import { leaveImage } from './blocks';
 import { cleanPastedHtml, PasteParser } from './pasted-html';
@@ -80,7 +81,8 @@ const ArticleImage = Image.extend({
       figure.append(image, caption);
 
       const show = ({ attrs }: EditorNode) => {
-        const src = safeImageSource(attrs.src) ?? '';
+        const safe = safeImageSource(attrs.src);
+        const src = safe ? pictureAddress(safe) : '';
         if (image.getAttribute('src') !== src) image.src = src;
         image.alt = (attrs.alt as string | null) ?? '';
         image.width = Number(attrs.width) || 0;

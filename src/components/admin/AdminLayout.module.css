@@ -22,15 +22,16 @@
   display: grid;
   gap: 0.25rem;
 }
-.rail nav a {
+.rail nav :is(a, button) {
+  text-align: left;
   padding: 0.625rem 0.75rem;
   border-radius: var(--radius);
   font-weight: 500;
 }
-.rail nav a:hover {
+.rail nav :is(a, button):hover {
   background: var(--hover);
 }
-.rail nav a:focus-visible {
+.rail nav :is(a, button):focus-visible {
   outline-offset: -3px;
 }
 .rail [aria-current] {
@@ -123,7 +124,7 @@
     min-width: 0;
     overflow-x: auto;
   }
-  .rail nav a {
+  .rail nav :is(a, button) {
     white-space: nowrap;
   }
 }
@@ -132,7 +133,20 @@
   .rail {
     gap: 0.5rem;
   }
-  .rail nav a {
+  .rail nav :is(a, button) {
     padding-inline: 0.5rem;
+  }
+}
+/* Dengan tombol Keluar, menunya tidak muat sebaris dengan logo di layar HP. */
+@media (max-width: 34rem) {
+  .rail {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .rail .logo {
+    margin-left: 0.5rem;
+  }
+  .rail nav {
+    width: 100%;
   }
 }

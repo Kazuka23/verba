@@ -78,9 +78,19 @@ export class DataError extends Error {
   override name = 'DataError';
 }
 
+export type Access = 'admin' | 'not-admin' | 'signed-out';
+
+export interface Auth {
+  check(): Promise<Access>;
+  signIn(email: string, password: string): Promise<void>;
+  signOut(): Promise<void>;
+  /** Sesi berakhir, sengaja atau tidak. Mengembalikan fungsi berhenti. */
+  onSignedOut(listener: () => void): () => void;
+}
+
 /**
- * Kontrak antara situs dan tempat penyimpanan. Mode demo memenuhinya dengan
- * IndexedDB. Supabase nanti cukup memenuhi kontrak yang sama.
+ * Kontrak antara situs dan tempat penyimpanan. Data asli ada di Supabase. Mode
+ * demo memenuhi kontrak yang sama dengan IndexedDB, dan dipakai oleh test.
  */
 export interface DataSource {
   /** `demo` menampilkan label "Mode demo" di dashboard. */
@@ -121,6 +131,13 @@ export interface DataSource {
 
   /** Menyimpan gambar dan mengembalikan alamat yang bisa langsung dipakai `<img>`. */
   uploadImage(file: File): Promise<Picture>;
+
+  /** Alamat gambar yang sudah bisa dilihat sekarang, sebelum situs dibangun ulang. */
+  pictureNow?(src: string): string;
+  /** Meminta situs dibangun ulang supaya pembaca melihat perubahan terbaru. */
+  updateSite?(): Promise<void>;
+  /** Bila ada, dashboard baru terbuka setelah admin masuk. */
+  readonly auth?: Auth;
 
   /** Hanya ada di mode demo: kembali ke artikel contoh. */
   reset?(): Promise<void>;

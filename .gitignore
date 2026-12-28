@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-live/
 .astro/
 .wrangler/
 test-results/
@@ -7,4 +8,5 @@ playwright-report/
 .env
 .env.*
 !.env.example
+!.env.demo
 .DS_Store

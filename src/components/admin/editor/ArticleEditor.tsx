@@ -6,7 +6,7 @@ import {
   type Category,
   type ContentNode,
 } from '../../../data';
-import { emptyFields, hasUnpublishedChanges, sameFields } from '../../../lib/article';
+import { emptyFields, hasUnpublishedChanges, sameFields, sameJson } from '../../../lib/article';
 import { savedTime, shortDate } from '../../../lib/dates';
 import { findPublishProblems } from '../../../lib/publish-check';
 import { routes } from '../../../lib/routes';
@@ -15,6 +15,7 @@ import button from '../../ui/button.module.css';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { ErrorBox } from '../AdminLayout';
 import layout from '../AdminLayout.module.css';
+import { updateSite } from '../site-update';
 import { errorMessage } from '../use-loaded';
 import styles from './ArticleEditor.module.css';
 import { DraftSaver, type SaveStatus } from './draft-saver';
@@ -75,7 +76,7 @@ export function ArticleEditor({ loaded, others, categories, onOutdated }: Props)
 
   function changeContent(content: ContentNode) {
     // Paragraf kosong yang ditambahkan editor sendiri bukan perubahan.
-    const isSame = JSON.stringify(content) === JSON.stringify(latest.current.content);
+    const isSame = sameJson(content, latest.current.content);
     if (!saver.dirty && isSame) return;
     change({ content });
   }
@@ -120,6 +121,7 @@ export function ArticleEditor({ loaded, others, categories, onOutdated }: Props)
     void act(async (id) => {
       setRecord(await data.publish(id));
       setAutoSlug(false);
+      void updateSite();
     });
   }
 
@@ -129,6 +131,7 @@ export function ArticleEditor({ loaded, others, categories, onOutdated }: Props)
     try {
       await saver.discard();
       await data.removeArticle(id);
+      if (record?.live) await updateSite();
       location.assign(routes.admin);
     } catch (cause) {
       setError(errorMessage(cause));
@@ -238,7 +241,10 @@ export function ArticleEditor({ loaded, others, categories, onOutdated }: Props)
           onCancel={() => setAsking(null)}
           onConfirm={() => {
             setAsking(null);
-            void act(async (id) => setRecord(await data.unpublish(id)));
+            void act(async (id) => {
+              setRecord(await data.unpublish(id));
+              void updateSite();
+            });
           }}
         >
           <p>Artikel ini hilang dari situs dan kembali menjadi draft. Tulisannya tetap tersimpan.</p>

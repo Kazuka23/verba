@@ -45,10 +45,19 @@ export function hasUnpublishedChanges(record: ArticleRecord): boolean {
 }
 
 export function sameFields(a: ArticleFields, b: ArticleFields): boolean {
-  return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+  return sameJson(a, b);
 }
 
-/** Urutan kunci dibuat tetap supaya perbandingan tidak bergantung pada cara objek dibuat. */
-function sorted(fields: ArticleFields) {
-  return Object.entries(fields).sort(([a], [b]) => a.localeCompare(b));
+/** Database mengurutkan ulang kunci objek, jadi urutannya tidak ikut dibandingkan. */
+export function sameJson(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left).filter((key) => left[key] !== undefined);
+  return (
+    keys.length === Object.keys(right).filter((key) => right[key] !== undefined).length &&
+    keys.every((key) => sameJson(left[key], right[key]))
+  );
 }

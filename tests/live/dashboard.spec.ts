@@ -1,0 +1,164 @@
+import { expect, test, type Page } from '@playwright/test';
+import { editor } from '../e2e/helpers';
+
+const API = 'http://localhost:4398';
+
+interface ServerState {
+  drafts: { title: string }[];
+  articles: { title: string; content: unknown }[];
+  pictures: string[];
+  builds: number;
+}
+
+/** Mengatur server tiruan dan membaca isinya. */
+async function server(change: Record<string, unknown> = {}): Promise<ServerState> {
+  const response = await fetch(`${API}/test`, { method: 'POST', body: JSON.stringify(change) });
+  return (await response.json()) as ServerState;
+}
+
+async function signIn(page: Page, email = 'admin@verba.test', password = 'benar') {
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Masuk' }).click();
+}
+
+test.beforeEach(() => server({ reset: true }));
+
+test('pembaca melihat artikel terbit tanpa menghubungi Supabase', async ({ page }) => {
+  const outside: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).port !== '4397') outside.push(request.url());
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Artikel pertama' })).toBeVisible();
+  await expect(page.getByText('adalah contoh')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Portofolio' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Artikel pertama' }).first().click();
+  await expect(page.getByText('Isi yang sudah terbit.')).toBeVisible();
+  const picture = page.locator('main img').first();
+  await expect(picture).toHaveAttribute('src', /^\/gambar\//);
+  await expect
+    .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await page.waitForLoadState('networkidle');
+  expect(outside).toEqual([]);
+});
+
+test('dashboard hanya terbuka untuk admin', async ({ page }) => {
+  for (const path of ['/admin/', '/admin/editor/', '/admin/rubrik/', '/admin/pratinjau/?id=x']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: 'Masuk ke dashboard' }), path).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Dashboard' })).toHaveCount(0);
+  }
+  await page.goto('/admin/');
+  await signIn(page, 'admin@verba.test', 'salah');
+  await expect(page.getByRole('alert')).toHaveText('Email atau password salah.');
+  await signIn(page, 'orang@lain.test');
+  await expect(page.getByRole('alert')).toHaveText('Akun ini bukan admin Verba.');
+  await signIn(page);
+  await expect(page.getByRole('heading', { name: 'Artikel', exact: true })).toBeVisible();
+  await expect(page.getByText('Mode demo')).toHaveCount(0);
+
+  // Tombol keluar harus terjangkau di HP tanpa menggeser menu.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.getByRole('button', { name: 'Keluar' })).toBeInViewport({ ratio: 1 });
+
+  // Tetap masuk setelah dimuat ulang, sampai keluar sendiri.
+  await page.reload();
+  await expect(page.getByText('Artikel pertama')).toBeVisible();
+  const reopened = page.waitForEvent('load');
+  await page.getByRole('button', { name: 'Keluar' }).click();
+  await reopened;
+  await expect(page.getByRole('heading', { name: 'Masuk ke dashboard' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Masuk ke dashboard' })).toBeVisible();
+});
+
+test('menulis, mengunggah gambar, lalu menerbitkan', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  await page.goto('/admin/editor/');
+  await signIn(page);
+  const { title, body, category, status, saved } = editor(page);
+  await title.fill('Tulisan baru');
+  await body.click();
+  await page.keyboard.type('Paragraf pertama.');
+  await category.selectOption('Sains');
+  const choosing = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Pilih gambar' }).click();
+  await (await choosing).setFiles('public/contoh/gambar-3.webp');
+  // Belum ada di situs, jadi gambarnya diambil dari penyimpanan.
+  const cover = page.getByRole('group', { name: 'Gambar utama' }).locator('img');
+  await expect(cover).toHaveAttribute('src', new RegExp(`^${API}/storage/`));
+  await expect
+    .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await saved();
+  expect((await server()).builds).toBe(0);
+
+  await page.getByRole('button', { name: 'Terbitkan' }).click();
+  await expect(status).toHaveText(/^Terbit \d/);
+  await expect(page.getByText('Situs sedang diperbarui.')).toBeVisible();
+  await expect.poll(async () => (await server()).builds).toBe(1);
+
+  // Suntingan berikutnya tidak menyentuh versi yang dilihat pembaca.
+  await title.fill('Judul rahasia');
+  await expect(status).toHaveText(/Pembaca masih melihat versi lama/);
+  const after = await server();
+  expect(after.articles.map((article) => article.title)).toEqual(['Tulisan baru', 'Artikel pertama']);
+  expect(after.drafts.map((draft) => draft.title)).toContain('Judul rahasia');
+  expect(after.builds).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('kembali ke tab ini tidak membuka ulang editor yang isinya sama', async ({ page }) => {
+  await page.goto('/admin/editor/?id=00000000-0000-4000-8000-0000000000a1');
+  await signIn(page);
+  const { body, saved } = editor(page);
+  await body.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' Tambahan');
+  await saved();
+  const reload = page.waitForResponse((response) => response.url().includes('/rest/v1/drafts'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await reload;
+  // Bila editornya dibuka ulang, kursor hilang dan huruf ini tidak masuk.
+  await page.waitForTimeout(300);
+  await page.keyboard.type(' lagi');
+  await expect(body).toHaveText('Isi yang sudah terbit. Tambahan lagi');
+});
+
+test('sesi yang berakhir tidak menghilangkan tulisan', async ({ page }) => {
+  await page.goto('/admin/editor/');
+  await signIn(page);
+  const { title, saved } = editor(page);
+  await title.fill('Hampir hilang');
+  await saved();
+  await server({ expire: true });
+  await title.fill('Hampir hilang, tapi tidak');
+  await expect(page.getByRole('alert')).toHaveText(/Sesi Anda sudah berakhir/);
+  await expect(title).toBeHidden();
+
+  await signIn(page);
+  await expect(title).toHaveValue('Hampir hilang, tapi tidak');
+  await page.getByRole('button', { name: 'Coba simpan lagi' }).click();
+  await saved();
+  expect((await server()).drafts.map((draft) => draft.title)).toContain('Hampir hilang, tapi tidak');
+});
+
+test('situs yang gagal diperbarui diberitahukan dan bisa dicoba lagi', async ({ page }) => {
+  await server({ hook: false });
+  await page.goto('/admin/editor/?id=00000000-0000-4000-8000-0000000000a1');
+  await signIn(page);
+  await page.getByRole('button', { name: 'Batalkan terbit' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Batalkan terbit' }).click();
+  await expect(page.getByText(/situs belum diperbarui/)).toContainText('Deploy Hook');
+  // Pesannya tidak hilang saat pindah halaman.
+  await page.goto('/admin/');
+  await expect(page.getByText(/situs belum diperbarui/)).toBeVisible();
+  await server({ hook: true });
+  await page.getByRole('button', { name: 'Coba lagi' }).click();
+  await expect(page.getByText('Situs sedang diperbarui.')).toBeVisible();
+  await expect.poll(async () => (await server()).builds).toBe(1);
+});

@@ -4,6 +4,8 @@ import { routes } from '../../lib/routes';
 import { Logo } from '../ui/Logo';
 import { Notice } from '../ui/Notice';
 import styles from './AdminLayout.module.css';
+import { SignOut } from './AdminGate';
+import { SiteUpdateNotice } from './SiteUpdateNotice';
 
 interface Props {
   current: 'articles' | 'categories';
@@ -28,9 +30,13 @@ export function AdminLayout({ current, children }: Props) {
               Rubrik
             </a>
             <a href={routes.home}>Lihat situs</a>
+            <SignOut />
           </nav>
         </aside>
-        <main className={styles.desk}>{children}</main>
+        <main className={styles.desk}>
+          <SiteUpdateNotice />
+          {children}
+        </main>
       </div>
     </>
   );

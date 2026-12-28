@@ -11,8 +11,6 @@ import { Logo } from '../ui/Logo';
 import { Notice } from '../ui/Notice';
 import styles from './SiteLayout.module.css';
 
-const PORTFOLIO = 'https://syabanibrahim.my.id';
-
 interface Props {
   categories: Category[];
   /** 'home', id rubrik yang aktif, atau null. */
@@ -100,12 +98,11 @@ function Footer() {
   return (
     <footer className={styles.footer}>
       <div>
-        <a className={styles.owner} href={PORTFOLIO}>
-          <img src="/msi-logo.svg" alt="MSI" width="254" height="111" />
+        <p className={styles.owner}>
+          <img src="/msi-logo.svg" alt="" width="254" height="111" />
           <span>Ditulis oleh Syaban Ibrahim</span>
-        </a>
+        </p>
         <nav aria-label="Kaki halaman">
-          <a href={PORTFOLIO}>Portofolio</a>
           <a href={routes.rss}>RSS</a>
         </nav>
       </div>
