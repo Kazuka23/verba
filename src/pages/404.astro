@@ -1,0 +1,12 @@
+---
+import { NotFoundPage } from '../components/site/NotFoundPage';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadShell, type FallbackData } from '../lib/page-data';
+import { pageTitle } from '../lib/titles';
+
+const initial: FallbackData = { kind: 'missing', page: await loadShell() };
+---
+
+<BaseLayout title={pageTitle('Halaman tidak ditemukan')} isPublic>
+  <NotFoundPage client:load initial={initial} />
+</BaseLayout>

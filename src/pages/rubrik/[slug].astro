@@ -1,0 +1,25 @@
+---
+import type { InferGetStaticParamsType } from 'astro';
+import { CategoryPage } from '../../components/site/CategoryPage';
+import { data } from '../../data';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadCategory } from '../../lib/page-data';
+import { pageTitle, SITE_NAME } from '../../lib/titles';
+
+export async function getStaticPaths() {
+  const categories = await data.listCategories();
+  return categories.map(({ slug }) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params as InferGetStaticParamsType<typeof getStaticPaths>;
+const initial = await loadCategory(slug);
+const name = initial.category?.name;
+---
+
+<BaseLayout
+  title={name ? pageTitle(name) : SITE_NAME}
+  description={name && `Semua artikel rubrik ${name} di ${SITE_NAME}.`}
+  isPublic
+>
+  <CategoryPage client:load slug={slug} initial={initial} />
+</BaseLayout>

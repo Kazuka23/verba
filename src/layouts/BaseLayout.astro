@@ -1,0 +1,47 @@
+---
+import archivo from '../assets/fonts/archivo.woff2?url';
+import spaceGrotesk from '../assets/fonts/space-grotesk.woff2?url';
+import { data } from '../data';
+import { routes } from '../lib/routes';
+import { THEME_KEY } from '../lib/theme';
+import { SITE_NAME } from '../lib/titles';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Halaman publik menunggu data browser bila ada. Dashboard punya tanda muat sendiri. */
+  isPublic?: boolean;
+}
+
+const { title, description, isPublic = false } = Astro.props;
+const changeKey = isPublic ? data.changeKey : null;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={routes.rss} />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={spaceGrotesk} as="font" type="font/woff2" crossorigin />
+    <script is:inline define:vars={{ THEME_KEY, changeKey }}>
+      // Dijalankan sebelum halaman digambar, supaya tema tidak berkedip.
+      try {
+        const theme = localStorage.getItem(THEME_KEY);
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        if (changeKey && localStorage.getItem(changeKey)) document.documentElement.dataset.pending = '';
+      } catch {
+        // Penyimpanan diblokir: ikuti tema perangkat.
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

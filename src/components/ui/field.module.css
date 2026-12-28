@@ -1,0 +1,22 @@
+.field {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+}
+.field[aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+.field::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+/* Safari di iPhone memperbesar halaman bila huruf kolom isian lebih kecil dari 16px. */
+@media (pointer: coarse) {
+  .field {
+    font-size: 1rem;
+  }
+}
