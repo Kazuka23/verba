@@ -1,0 +1,9 @@
+---
+import { PreviewPage } from '../../components/admin/PreviewPage';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { adminTitle } from '../../lib/titles';
+---
+
+<BaseLayout title={adminTitle('Pratinjau')}>
+  <PreviewPage client:load />
+</BaseLayout>

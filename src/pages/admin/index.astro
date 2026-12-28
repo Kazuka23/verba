@@ -1,0 +1,9 @@
+---
+import { ArticleListPage } from '../../components/admin/ArticleListPage';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { adminTitle } from '../../lib/titles';
+---
+
+<BaseLayout title={adminTitle('Artikel')}>
+  <ArticleListPage client:load />
+</BaseLayout>
