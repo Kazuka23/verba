@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tulis artikel | Dashboard Verba</title>
+<link rel="icon" href="../logo/verba-favicon.svg">
+<link rel="stylesheet" href="verba.css">
+<script>const t=new URLSearchParams(location.search).get('tema');if(t)document.documentElement.dataset.theme=t==='gelap'?'dark':'light'</script>
+</head>
+<body>
+<div class="admin"><aside class="rail"><a class="logo" href="index.html"><img class="light-only" src="../logo/verba-logo-terang.svg" alt="Verba"><img class="dark-only" src="../logo/verba-logo-gelap.svg" alt="Verba"></a><nav aria-label="Dashboard"><a href="dashboard.html" aria-current=page>Artikel</a><a href="#">Rubrik</a><a href="index.html">Lihat situs</a></nav></aside><main class="desk"><div class="top"><p class="saved">Draft tersimpan 15.36</p><div class="acts"><button class="btn">Pratinjau</button><button class="btn main">Terbitkan</button></div></div>
+<div class="edit"><section class="paper"><div class="bar" role="toolbar" aria-label="Format teks"><button type="button" aria-pressed="true">Paragraf</button><button type="button">Subjudul</button><button type="button" aria-label="Tebal"><b>B</b></button><button type="button" aria-label="Miring"><i>I</i></button><button type="button">Tautan</button><button type="button">Kutipan</button><button type="button">Daftar</button><button type="button">Kode</button><button type="button">Gambar</button></div><div class="sheet"><h1>Sekolah mengajari kita menjawab, jarang mengajari kita bertanya</h1><div class="prose"><p>Di kelas, tangan yang terangkat hampir selalu milik orang yang sudah tahu jawabannya. Jarang sekali ada yang mengangkat tangan untuk mengatakan bahwa ia belum mengerti.</p>
+<p>Kebiasaan itu terbentuk pelan-pelan. Soal datang bersama kunci jawaban, dan nilai datang dari seberapa dekat kita dengan kunci itu. Pertanyaan yang tidak ada di lembar soal terasa seperti gangguan.</p>
+<h2>Bertanya juga keterampilan</h2>
+<p>Pertanyaan yang baik memaksa kita memisahkan hal yang sudah dipahami dari hal yang baru dikira paham. Itu sebabnya bertanya sering terasa lebih berat daripada menjawab.</p>
+<blockquote>Kunci jawaban menutup percakapan. Pertanyaan yang baik membukanya.</blockquote>
+<p>Memulainya tidak perlu rumit. Tutup setiap pelajaran dengan satu pertanyaan yang belum terjawab, lalu bawa ke pertemuan berikutnya.</p></div></div></section>
+<form class="set"><label>Rubrik<select class="field"><option>Opini</option></select></label><label>Ringkasan<textarea class="field" rows="5">Nilai ujian mengukur seberapa cepat kita menemukan jawaban yang sudah ada. Rasa ingin tahu butuh ruang yang berbeda.</textarea></label>
+<div class="lab">Gambar utama<img class="cover" src="../gambar-contoh/gambar-1.webp" width="1600" height="900" alt=""><button type="button" class="btn">Ganti gambar</button></div><label>Teks alternatif gambar<input class="field" value="Garis kontur berwarna biru tua"></label>
+<label>Alamat artikel<input class="field" value="sekolah-mengajari-kita-menjawab"></label>
+<div><label class="check"><input type="checkbox" checked>Jadikan headline</label><label class="check"><input type="checkbox" checked>Pilihan penulis</label></div></form></div></main></div>
+<script>document.querySelector('[data-tema]')?.addEventListener('click',()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'})</script>
+</body>
+</html>

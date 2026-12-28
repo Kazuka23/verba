@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Artikel | Dashboard Verba</title>
+<link rel="icon" href="../logo/verba-favicon.svg">
+<link rel="stylesheet" href="verba.css">
+<script>const t=new URLSearchParams(location.search).get('tema');if(t)document.documentElement.dataset.theme=t==='gelap'?'dark':'light'</script>
+</head>
+<body>
+<div class="admin"><aside class="rail"><a class="logo" href="index.html"><img class="light-only" src="../logo/verba-logo-terang.svg" alt="Verba"><img class="dark-only" src="../logo/verba-logo-gelap.svg" alt="Verba"></a><nav aria-label="Dashboard"><a href="dashboard.html" aria-current=page>Artikel</a><a href="#">Rubrik</a><a href="index.html">Lihat situs</a></nav></aside><main class="desk"><div class="top"><h1>Artikel</h1><a class="btn main" href="dashboard-editor.html">Tulis artikel</a></div>
+<div class="filters"><input class="field" type="search" placeholder="Cari judul" aria-label="Cari judul"><select class="field" aria-label="Status"><option>Semua status</option><option>Terbit</option><option>Draft</option></select></div>
+<ul class="table"><li><span class="t">Cara membaca grafik tanpa tertipu</span><span class="rubcell">Sains</span><span class="state draft">Draft</span><span class="meta datecell">Hari ini</span><a class="btn" href="dashboard-editor.html">Edit</a></li><li><span class="t">Sekolah mengajari kita menjawab, jarang mengajari kita bertanya</span><span class="rubcell">Opini</span><span class="state">Terbit</span><span class="meta datecell">28 Des 2026</span><a class="btn" href="dashboard-editor.html">Edit</a></li><li><span class="t">Kode buatan AI tetap perlu pembaca manusia</span><span class="rubcell">Teknologi</span><span class="state">Terbit</span><span class="meta datecell">27 Des 2026</span><a class="btn" href="dashboard-editor.html">Edit</a></li><li><span class="t">Mengapa langit Bandung cepat mendung selepas tengah hari</span><span class="rubcell">Sains</span><span class="state">Terbit</span><span class="meta datecell">26 Des 2026</span><a class="btn" href="dashboard-editor.html">Edit</a></li><li><span class="t">Uang saku, inflasi, dan harga seporsi batagor</span><span class="rubcell">Ekonomi</span><span class="state">Terbit</span><span class="meta datecell">24 Des 2026</span><a class="btn" href="dashboard-editor.html">Edit</a></li><li><span class="t">Belajar C++ dari pesan galat</span><span class="rubcell">Teknologi</span><span class="state">Terbit</span><span class="meta datecell">22 Des 2026</span><a class="btn" href="dashboard-editor.html">Edit</a></li><li><span class="t">Klub sekolah bukan pabrik sertifikat</span><span class="rubcell">Opini</span><span class="state">Terbit</span><span class="meta datecell">20 Des 2026</span><a class="btn" href="dashboard-editor.html">Edit</a></li></ul></main></div>
+<script>document.querySelector('[data-tema]')?.addEventListener('click',()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'})</script>
+</body>
+</html>
