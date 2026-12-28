@@ -7,7 +7,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist/', '.astro/', '.wrangler/', 'reference/', 'test-results/', 'playwright-report/']),
+  globalIgnores(['dist/', 'dist-live/', 'supabase/functions/', '.astro/', '.wrangler/', 'reference/', 'test-results/', 'playwright-report/']),
 
   js.configs.recommended,
   {

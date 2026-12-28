@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { data } from '../../data';
 import { routes } from '../../lib/routes';
+import { AdminGate } from './AdminGate';
 import { AdminLayout, ErrorBox } from './AdminLayout';
 import layout from './AdminLayout.module.css';
 import { ArticleEditor } from './editor/ArticleEditor';
@@ -18,7 +19,13 @@ async function loadEditor() {
   };
 }
 
-export function EditorPage() {
+export const EditorPage = () => (
+  <AdminGate>
+    <Editor />
+  </AdminGate>
+);
+
+function Editor() {
   const { value, error } = useLoaded(loadEditor);
   // Nomor baru membuka ulang editor dengan versi terbaru dari tab lain.
   const [version, setVersion] = useState(0);

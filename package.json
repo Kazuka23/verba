@@ -9,16 +9,19 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:demo": "astro build --mode demo",
     "preview": "wrangler pages dev dist",
     "typecheck": "astro check && tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e"
+    "test:live": "playwright test --config playwright.live.config.ts",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build:demo && npm run test:e2e && npm run test:live"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
     "@astrojs/rss": "^4.0.20",
+    "@supabase/supabase-js": "^2.121.0",
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-image": "^3.35.3",
     "@tiptap/extensions": "^3.35.3",

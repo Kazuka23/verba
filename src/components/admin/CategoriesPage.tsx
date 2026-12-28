@@ -3,9 +3,11 @@ import { data, type Category } from '../../data';
 import button from '../ui/button.module.css';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import field from '../ui/field.module.css';
+import { AdminGate } from './AdminGate';
 import { AdminLayout, ErrorBox } from './AdminLayout';
 import layout from './AdminLayout.module.css';
 import styles from './CategoriesPage.module.css';
+import { updateSite } from './site-update';
 import { errorMessage, useLoaded } from './use-loaded';
 
 async function loadCategories() {
@@ -19,7 +21,13 @@ async function loadCategories() {
   }));
 }
 
-export function CategoriesPage() {
+export const CategoriesPage = () => (
+  <AdminGate>
+    <Categories />
+  </AdminGate>
+);
+
+function Categories() {
   const { value, error, reload } = useLoaded(loadCategories);
   const [name, setName] = useState('');
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -31,6 +39,7 @@ export function CategoriesPage() {
     try {
       await work();
       setFailure('');
+      void updateSite();
       await reload();
       return true;
     } catch (cause) {
@@ -57,6 +66,7 @@ export function CategoriesPage() {
           className={field.field}
           aria-label="Nama rubrik baru"
           placeholder="Nama rubrik baru"
+          maxLength={40}
           disabled={!value}
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -145,6 +155,7 @@ function RenameForm({ category, onSave, onCancel }: RenameProps) {
         // Kolom ini baru muncul setelah tombol Ganti nama ditekan.
         // eslint-disable-next-line jsx-a11y-x/no-autofocus
         autoFocus
+        maxLength={40}
         value={name}
         onChange={(event) => setName(event.target.value)}
       />

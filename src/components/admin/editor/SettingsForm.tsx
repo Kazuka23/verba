@@ -52,6 +52,7 @@ export function SettingsForm(props: Props) {
         <textarea
           className={field.field}
           rows={5}
+          maxLength={500}
           value={fields.summary}
           onChange={(event) => onChange({ summary: event.target.value })}
         />
@@ -61,6 +62,7 @@ export function SettingsForm(props: Props) {
         Alamat artikel
         <input
           className={field.field}
+          maxLength={100}
           value={fields.slug}
           aria-invalid={isInvalid('slug')}
           onChange={(event) => onSlug(event.target.value)}
@@ -162,6 +164,7 @@ function CoverFields({ cover, onChange }: CoverProps) {
             Teks alternatif gambar
             <input
               className={field.field}
+              maxLength={300}
               value={cover.alt}
               onChange={(event) => onChange({ ...cover, alt: event.target.value })}
             />
@@ -170,6 +173,7 @@ function CoverFields({ cover, onChange }: CoverProps) {
             Keterangan gambar
             <input
               className={field.field}
+              maxLength={300}
               value={cover.caption}
               onChange={(event) => onChange({ ...cover, caption: event.target.value })}
             />

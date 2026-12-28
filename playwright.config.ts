@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 const port = 4399;
 
-/** Test berjalan pada hasil build, jadi jalankan `npm run build` lebih dulu. */
+/** Test berjalan dengan artikel contoh, jadi jalankan `npm run build:demo` lebih dulu. */
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,

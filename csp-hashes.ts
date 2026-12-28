@@ -3,6 +3,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
+import { apiUrl } from './published-pictures';
 import { defaultTreeAdapter as tree, parse, type DefaultTreeAdapterTypes } from 'parse5';
 
 /** Cloudflare Pages mengabaikan baris yang lebih panjang dari ini. */
@@ -37,7 +38,8 @@ export function fillHashes(template: string, pages: string[]): string {
   const styles = new Set<string>();
   for (const page of pages) collect(parse(page), scripts, styles);
 
-  const filled = fill(fill(template, '{{SCRIPT_HASHES}}', scripts), '{{STYLE_HASHES}}', styles);
+  const withApi = template.replaceAll('{{API}}', apiUrl());
+  const filled = fill(fill(withApi, '{{SCRIPT_HASHES}}', scripts), '{{STYLE_HASHES}}', styles);
   if (filled.split('\n').some((line) => line.length > MAX_LINE)) {
     throw new Error(`Ada baris di _headers yang melebihi ${MAX_LINE} huruf. Cloudflare akan mengabaikannya.`);
   }

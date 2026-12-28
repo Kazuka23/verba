@@ -9,6 +9,9 @@ const COVER = 'public/contoh/gambar-2.webp';
 const HACK = 'document.documentElement.dataset.bobol=1';
 const PAYLOAD = `"><script>${HACK}</script><img src=x onerror=${HACK}>`;
 
+/** Nama rubrik paling panjang 40 huruf. */
+const SHORT = '<svg onload=document.body.id="bobol">';
+
 /** Mencatat semua permintaan ke luar situs. */
 function watchOutside(page: Page) {
   const outside: string[] = [];
@@ -98,12 +101,13 @@ plainTest('CSP memblokir skrip dan gambar luar yang berhasil masuk ke halaman', 
 
 test('skrip yang diketik di setiap isian editor tampil sebagai teks', async ({ page }) => {
   await page.goto('/admin/rubrik/');
-  await page.getByLabel('Nama rubrik baru').fill(PAYLOAD);
+  await page.getByLabel('Nama rubrik baru').fill(SHORT);
   await page.getByRole('button', { name: 'Tambah' }).click();
-  await expect(page.getByText(PAYLOAD).first()).toBeVisible();
+  await expect(page.getByText(SHORT).first()).toBeVisible();
+  await expect(page.locator('#bobol')).toHaveCount(0);
 
   const { body, tool, slug, saved } = editor(page);
-  await writeArticle(page, PAYLOAD, PAYLOAD, PAYLOAD);
+  await writeArticle(page, PAYLOAD, PAYLOAD, SHORT);
   await page.getByLabel('Ringkasan').fill(PAYLOAD);
   await slug.fill(PAYLOAD);
   await slug.blur();

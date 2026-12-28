@@ -6,6 +6,7 @@ import { routes } from '../../lib/routes';
 import button from '../ui/button.module.css';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import field from '../ui/field.module.css';
+import { AdminGate } from './AdminGate';
 import { AdminLayout, ErrorBox } from './AdminLayout';
 import layout from './AdminLayout.module.css';
 import styles from './ArticleListPage.module.css';
@@ -25,7 +26,13 @@ function draftsFirst(a: ArticleRecord, b: ArticleRecord): number {
   return time(b) - time(a);
 }
 
-export function ArticleListPage() {
+export const ArticleListPage = () => (
+  <AdminGate>
+    <ArticleList />
+  </AdminGate>
+);
+
+function ArticleList() {
   const { value, error, reload } = useLoaded(loadList);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Status>('all');

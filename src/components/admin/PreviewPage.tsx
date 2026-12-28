@@ -4,6 +4,7 @@ import { routes } from '../../lib/routes';
 import { ArticleView } from '../article/ArticleView';
 import page from '../site/page.module.css';
 import { SiteLayout } from '../site/SiteLayout';
+import { AdminGate } from './AdminGate';
 import { useLoaded } from './use-loaded';
 
 const NO_CATEGORY = { id: '', name: 'Tanpa rubrik', slug: '' };
@@ -22,7 +23,13 @@ async function loadPreview() {
 }
 
 /** Draft dengan tampilan persis seperti halaman artikel. */
-export function PreviewPage() {
+export const PreviewPage = () => (
+  <AdminGate>
+    <Preview />
+  </AdminGate>
+);
+
+function Preview() {
   const { value, error } = useLoaded(loadPreview);
   const article = value?.article;
   const back = article ? routes.adminEditor(article.id) : routes.admin;

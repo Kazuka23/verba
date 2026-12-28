@@ -2,7 +2,7 @@
 
 Situs artikel Verba Syaban. Dibuat dengan Astro (statis), React, TypeScript, dan CSS Modules.
 
-Saat ini situs berjalan dalam **mode demo**: artikel yang ditulis di dashboard hanya tersimpan di browser yang dipakai menulis. Pengunjung lain tetap melihat artikel contoh.
+Artikel ditulis di dashboard `/admin/` dan disimpan di Supabase. Halaman pembaca berupa berkas statis di Cloudflare Pages, jadi tetap terbuka walaupun Supabase sedang mati.
 
 ## Menjalankan di komputer
 
@@ -20,12 +20,14 @@ Buka <http://localhost:4321> untuk situsnya dan <http://localhost:4321/admin/> u
 
 | Perintah            | Gunanya                                                |
 | ------------------- | ------------------------------------------------------ |
-| `npm run build`     | Membuat situs siap unggah di folder `dist/`            |
+| `npm run build`     | Membuat situs siap unggah di folder `dist/`, isinya dari Supabase |
+| `npm run build:demo` | Sama, tetapi dengan artikel contoh dan tanpa server   |
 | `npm run preview`   | Membuka hasil build di server lokal Cloudflare Pages   |
 | `npm run typecheck` | Memeriksa tipe                                         |
 | `npm run lint`      | Memeriksa aturan penulisan kode                        |
 | `npm run test`      | Unit test                                              |
-| `npm run test:e2e`  | Test di browser, jalankan `npm run build` lebih dulu   |
+| `npm run test:e2e`  | Test di browser, jalankan `npm run build:demo` lebih dulu |
+| `npm run test:live` | Test login dan penerbitan dengan server tiruan         |
 | `npm run check`     | Semua pemeriksaan di atas secara berurutan             |
 
 Test di browser butuh Chromium. Pasang sekali saja:
@@ -52,21 +54,36 @@ npx playwright install chromium
 Semua kode mengambil data dari `src/data`, dan ESLint menolak jalan lain. Isi modul itu:
 
 - `types.ts`: kontrak `DataSource`, yaitu daftar hal yang harus bisa dilakukan tempat penyimpanan.
-- `index.ts`: memilih sumber data yang dipakai.
-- `demo/`: sumber mode demo. Artikel contoh ada di `samples.ts`, tulisan pengguna di IndexedDB.
+- `supabase/`: data asli. `project.ts` berisi alamat project, `read.ts` bacaan publik, `source.ts` sisanya.
+- `demo/`: artikel contoh yang disimpan di browser, dipakai oleh test.
 
-Setiap artikel punya dua salinan: `draft` yang diubah autosave, dan `live` yang dilihat pembaca. Suntingan pada artikel terbit baru terlihat setelah tombol Perbarui ditekan.
+Di database ada dua tabel dengan isi yang sama bentuknya. `drafts` diubah oleh autosave dan hanya bisa dibaca admin. `articles` berisi versi yang dilihat pembaca, dan baru berubah saat tombol Terbitkan atau Perbarui ditekan.
 
-Halaman publik dibuat saat build. Artikel yang terbit setelah build ditampilkan lewat `404.html`, jadi hosting harus menyajikan berkas itu untuk alamat yang tidak ditemukan.
+Urutan penerbitan:
+
+1. Dashboard memanggil fungsi database `publish_article`, yang menyalin draft ke `articles`.
+2. Dashboard memanggil Edge Function `publish-site`, yang memeriksa bahwa pemanggilnya admin, lalu memanggil Deploy Hook Cloudflare.
+3. Cloudflare menjalankan `npm run build`. Artikel dan gambarnya diambil dari Supabase dan menjadi berkas statis.
+
+Bila Supabase tidak bisa dihubungi, build sengaja gagal dan versi lama tetap online.
+
+## Menyiapkan dari awal
+
+1. Jalankan `supabase/migrations` di project Supabase, lalu terbitkan `supabase/functions/publish-site`.
+2. Di Supabase, buat satu user di Authentication dan matikan pendaftaran user baru.
+3. Daftarkan user itu sebagai admin lewat SQL Editor: `insert into private.admins select id from auth.users where email = 'email-anda';`
+4. Di Cloudflare Pages, buat Deploy Hook untuk branch `main`. Simpan alamatnya sebagai secret `PAGES_DEPLOY_HOOK` di Edge Functions Supabase. Jangan simpan di repo.
 
 ## Keamanan
 
 - `public/_headers` berisi header untuk Cloudflare Pages. `npm run build` mengisi hash skrip dan gaya inline ke `dist/_headers`, jadi ubah hanya yang di `public/`.
 - Header itu berlaku di `npm run preview` dan di test browser, tetapi tidak di `npm run dev`.
-- Skrip, gambar, atau layanan dari situs lain diblokir. Bila suatu saat dibutuhkan, izinkan alamatnya satu per satu di `public/_headers`.
+- Skrip, gambar, atau layanan dari situs lain diblokir, kecuali Supabase yang dipakai dashboard. Bila suatu saat dibutuhkan, izinkan alamatnya satu per satu di `public/_headers`.
 - Gambar artikel hanya boleh dari situs ini atau hasil unggahan editor. Pemeriksanya ada di `src/lib/safe-url.ts`.
 
-Aturan untuk tahap Supabase ada di `CLAUDE.md`.
+- Yang menjaga data adalah aturan di database, bukan formulir masuk. Ujiannya ada di `supabase/tests/access.sql`.
+
+Aturan yang harus dijaga ada di `CLAUDE.md`.
 
 ## Pindah ke Supabase nanti
 
@@ -79,5 +96,5 @@ Aturan untuk tahap Supabase ada di `CLAUDE.md`.
 
 ## Sebelum situs dibuka untuk umum
 
-- Isi variabel lingkungan `SITE_URL` di pengaturan hosting dengan alamat situs, misalnya `https://alamat-situs.com`. Tanpa itu, tautan di RSS mengarah ke `localhost`.
+- Bila situs memakai domain sendiri, isi variabel lingkungan `SITE_URL` di Cloudflare dengan alamatnya. Tanpa itu, tautan di RSS mengarah ke `verba-syaban.pages.dev`.
 - Hapus `noindex` di `src/layouts/BaseLayout.astro` supaya situs bisa muncul di mesin pencari.
