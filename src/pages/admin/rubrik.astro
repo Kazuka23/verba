@@ -1,0 +1,9 @@
+---
+import { CategoriesPage } from '../../components/admin/CategoriesPage';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { adminTitle } from '../../lib/titles';
+---
+
+<BaseLayout title={adminTitle('Rubrik')}>
+  <CategoriesPage client:load />
+</BaseLayout>

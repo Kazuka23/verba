@@ -1,0 +1,50 @@
+/* Judul halaman untuk pembaca layar. Di layar, judul artikel sudah cukup. */
+.heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.status :is(a, button) {
+  padding: 0;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+/* Di layar sempit, kedua tautan turun bersama. */
+.links {
+  display: flex;
+  gap: 1rem;
+  white-space: nowrap;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 2rem;
+  align-items: start;
+}
+.remove {
+  width: 100%;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

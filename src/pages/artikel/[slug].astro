@@ -1,0 +1,25 @@
+---
+import type { InferGetStaticParamsType } from 'astro';
+import { ArticlePage } from '../../components/site/ArticlePage';
+import { data } from '../../data';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadArticle } from '../../lib/page-data';
+import { pageTitle, SITE_NAME } from '../../lib/titles';
+
+export async function getStaticPaths() {
+  const articles = await data.listPublished();
+  return articles.map(({ slug }) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params as InferGetStaticParamsType<typeof getStaticPaths>;
+const initial = await loadArticle(slug);
+const { article } = initial;
+---
+
+<BaseLayout
+  title={article ? pageTitle(article.title) : SITE_NAME}
+  description={article?.summary}
+  isPublic
+>
+  <ArticlePage client:load slug={slug} initial={initial} />
+</BaseLayout>

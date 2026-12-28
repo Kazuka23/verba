@@ -1,0 +1,40 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-weight: 600;
+  background: var(--surface);
+  white-space: nowrap;
+}
+.button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.main {
+  composes: button;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.danger {
+  composes: button;
+  color: var(--danger);
+}
+.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+}
+.icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+}
+.icon:hover {
+  background: var(--hover);
+}

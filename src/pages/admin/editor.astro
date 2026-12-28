@@ -1,0 +1,9 @@
+---
+import { EditorPage } from '../../components/admin/EditorPage';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { adminTitle } from '../../lib/titles';
+---
+
+<BaseLayout title={adminTitle('Tulis artikel')}>
+  <EditorPage client:load />
+</BaseLayout>

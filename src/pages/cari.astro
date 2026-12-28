@@ -1,0 +1,16 @@
+---
+import { SearchPage } from '../components/site/SearchPage';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadHome } from '../lib/page-data';
+import { pageTitle, SITE_NAME } from '../lib/titles';
+
+const initial = await loadHome();
+---
+
+<BaseLayout
+  title={pageTitle('Cari artikel')}
+  description={`Cari artikel di ${SITE_NAME}.`}
+  isPublic
+>
+  <SearchPage client:load initial={initial} />
+</BaseLayout>
