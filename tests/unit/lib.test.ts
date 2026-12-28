@@ -77,6 +77,18 @@ describe('tautan dan gambar', () => {
       'data:text/html,<script>alert(1)</script>',
       'vbscript:x',
       '//situs-lain.com',
+      '///situs-lain.com',
+      '/\\situs-lain.com',
+      '\\\\situs-lain.com',
+      '/\t/situs-lain.com',
+      '/\n/situs-lain.com',
+      '\t//situs-lain.com',
+      '/\u0000/situs-lain.com',
+      '/a\u0085b',
+      'https:\\\\situs-lain.com',
+      'https://contoh.com\\@situs-lain.com',
+      'blob:https://contoh.com/1',
+      'file:///C:/foto.png',
       '',
       null,
       42,
@@ -84,14 +96,23 @@ describe('tautan dan gambar', () => {
       expect(safeLink(unsafe), String(unsafe)).toBeNull();
       expect(safeImageSource(unsafe), String(unsafe)).toBeNull();
     }
-    expect(safeImageSource('data:image/svg+xml;base64,PHN2Zz4=')).toBeNull();
+    for (const outside of [
+      'https://contoh.com/a.jpg',
+      'http://contoh.com/a.jpg',
+      'data:image/svg+xml;base64,PHN2Zz4=',
+      'data:image/gif;base64,AA==',
+      'data:image/png;base64,AA=="><script>',
+      'a.webp',
+    ]) {
+      expect(safeImageSource(outside), outside).toBeNull();
+    }
   });
 
   it('menerima alamat biasa', () => {
     for (const safe of ['https://contoh.com/a?b=c#d', 'mailto:a@contoh.com', '/artikel/x/', '#a']) {
       expect(safeLink(safe)).toBe(safe);
     }
-    for (const safe of ['/contoh/a.webp', 'https://contoh.com/a.jpg', 'data:image/webp;base64,AA==']) {
+    for (const safe of ['/contoh/a.webp', 'data:image/webp;base64,AA==', 'data:image/png;base64,iVBORw0+/A']) {
       expect(safeImageSource(safe)).toBe(safe);
     }
   });
@@ -103,6 +124,9 @@ describe('tautan dan gambar', () => {
     ['http://contoh.com', 'http://contoh.com'],
     ['/artikel/x/', '/artikel/x/'],
     ['javascript:alert(1)', null],
+    ['/\\situs-lain.com', null],
+    ['contoh.com/\\x', null],
+    ['contoh.com/\u0001', null],
     ['bukan alamat', null],
     ['kopi', null],
     ['', null],
@@ -203,6 +227,15 @@ describe('syarat terbit', () => {
       problems({ title: ' ', content: { type: 'doc' }, slug: '', categoryId: 'hilang' }),
     ).toEqual(['title', 'content', 'category', 'slug']);
     expect(problems({ slug: 'Tidak Rapi' })).toEqual(['slug']);
+  });
+
+  it('menolak gambar dari situs lain, di isi maupun gambar utama', () => {
+    const src = 'https://situs-lain.com/a.webp';
+    const image = { type: 'image', attrs: { src } };
+    const cover = { src, width: 16, height: 9, alt: '', caption: '' };
+    const content = { type: 'doc', content: [{ type: 'blockquote', content: [image] }] };
+    expect(problems({ content, cover })).toEqual(['content', 'cover']);
+    expect(problems({ cover: { ...cover, src: '/contoh/gambar-1.webp' } })).toEqual([]);
   });
 
   it('menolak alamat yang dipakai draft maupun artikel terbit lain', () => {

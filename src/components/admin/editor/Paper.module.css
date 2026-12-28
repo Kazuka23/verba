@@ -60,11 +60,14 @@
 }
 
 .body > :global(.ProseMirror) {
+  position: relative;
   min-height: 16rem;
   margin: 0;
   font-size: 1.0625rem;
   /* Bawaan TipTap (break-spaces) memotong baris di tempat yang berbeda dari situs. */
   white-space: pre-wrap;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0;
   /* Kursor yang berkedip sudah cukup menandai fokus. */
   outline: 0;
 }
@@ -81,4 +84,48 @@
 .body :global(.ProseMirror-selectednode) img {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* Sisa gaya bawaan TipTap yang tadinya disisipkan lewat elemen <style>. */
+.body :global(.ProseMirror) pre {
+  white-space: pre-wrap;
+}
+.body :global(.ProseMirror [contenteditable='false']) {
+  white-space: normal;
+}
+.body :global(img.ProseMirror-separator) {
+  display: inline !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+.body :global(.ProseMirror-gapcursor) {
+  display: none;
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+}
+.body :global(.ProseMirror-focused .ProseMirror-gapcursor) {
+  display: block;
+}
+.body :global(.ProseMirror-gapcursor)::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  display: block;
+  width: 20px;
+  border-top: 1px solid currentcolor;
+  animation: gap-cursor 1.1s steps(2, start) infinite;
+}
+@keyframes gap-cursor {
+  to {
+    visibility: hidden;
+  }
+}
+.body :global(.ProseMirror-hideselection) * {
+  caret-color: transparent;
+}
+.body :global(.ProseMirror-hideselection) *::selection {
+  background: transparent;
 }

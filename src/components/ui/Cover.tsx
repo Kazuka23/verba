@@ -1,4 +1,5 @@
 import type { Cover as CoverData } from '../../data';
+import { safeImageSource } from '../../lib/safe-url';
 import styles from './Cover.module.css';
 import { Comma } from './Logo';
 
@@ -12,7 +13,8 @@ interface Props {
 
 /** Gambar utama artikel. Perbandingan sisinya diatur induknya lewat --cover-ratio. */
 export function Cover({ cover, alt = '', priority = false }: Props) {
-  if (!cover) {
+  const src = safeImageSource(cover?.src);
+  if (!cover || !src) {
     return (
       <div className={styles.empty}>
         <Comma className={styles.comma} />
@@ -22,7 +24,7 @@ export function Cover({ cover, alt = '', priority = false }: Props) {
   return (
     <img
       className={styles.cover}
-      src={cover.src}
+      src={src}
       width={cover.width}
       height={cover.height}
       alt={alt}

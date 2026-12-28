@@ -1,20 +1,27 @@
 import { Extension, type Editor } from '@tiptap/core';
 import { Image } from '@tiptap/extension-image';
 import { Placeholder } from '@tiptap/extensions';
-import type { Node as EditorNode } from '@tiptap/pm/model';
-import { Plugin } from '@tiptap/pm/state';
+import { DOMParser, type Node as EditorNode, type Slice } from '@tiptap/pm/model';
+import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { StarterKit } from '@tiptap/starter-kit';
 import { normalizeTypedLink, safeImageSource } from '../../../lib/safe-url';
 import { leaveImage } from './blocks';
+import { cleanPastedHtml, PasteParser } from './pasted-html';
 
-/** Dipanggil saat berkas ditempel atau dijatuhkan ke dalam tulisan. */
-type OnFiles = (editor: Editor, files: File[]) => void;
+interface ImageEvents {
+  /** Dipanggil saat berkas ditempel atau dijatuhkan ke dalam tulisan. */
+  onFiles: (editor: Editor, files: File[]) => void;
+  /** Dipanggil saat gambar dari luar situs dibuang dari hasil tempelan. */
+  onOutsideImages: () => void;
+}
+
+const ignoreImages: ImageEvents = { onFiles: () => undefined, onOutsideImages: () => undefined };
 
 /**
  * Bagian yang dikenal editor. Setiap bagian di sini harus bisa digambar oleh
  * ArticleContent, dan itu dijaga oleh test.
  */
-export function createExtensions(onFiles: OnFiles = () => undefined) {
+export function createExtensions(events: ImageEvents = ignoreImages) {
   return [
     StarterKit.configure({
       heading: { levels: [2, 3] },
@@ -32,7 +39,7 @@ export function createExtensions(onFiles: OnFiles = () => undefined) {
     }),
     ArticleImage.configure({ allowBase64: true }),
     Placeholder.configure({ placeholder: 'Tulis isi artikel di sini' }),
-    ImageHandling.configure({ onFiles }),
+    ImageHandling.configure(events),
   ];
 }
 
@@ -43,7 +50,18 @@ const ArticleImage = Image.extend({
   },
 
   parseHTML() {
-    return [{ tag: 'figure', getAttrs: readFigure }, { tag: 'img[src]' }];
+    return [
+      { tag: 'figure', getAttrs: readFigure },
+      {
+        tag: 'img[src]',
+        getAttrs: (image) => (safeImageSource(image.getAttribute('src')) ? null : false),
+      },
+    ];
+  },
+
+  // Bawaan TipTap mengubah ketikan ![](https://...) menjadi gambar dari situs lain.
+  addInputRules() {
+    return [];
   },
 
   renderHTML({ node, HTMLAttributes }) {
@@ -88,9 +106,10 @@ const ArticleImage = Image.extend({
 
 function readFigure(figure: HTMLElement) {
   const image = figure.querySelector('img[src]');
-  if (!image) return false;
+  const src = safeImageSource(image?.getAttribute('src'));
+  if (!image || !src) return false;
   return {
-    src: image.getAttribute('src'),
+    src,
     alt: image.getAttribute('alt'),
     width: Number(image.getAttribute('width')) || null,
     height: Number(image.getAttribute('height')) || null,
@@ -98,19 +117,57 @@ function readFigure(figure: HTMLElement) {
   };
 }
 
-/** Menerima berkas gambar, dan menjaga gambar terpilih agar tidak tertimpa ketikan. */
-const ImageHandling = Extension.create<{ onFiles: OnFiles }>({
+/** Semua gambar yang pernah ada di tulisan ini sejak editor dibuka. */
+const knownImages = new PluginKey<Set<string>>('knownImages');
+
+function rememberImages(known: Set<string>, doc: EditorNode): Set<string> {
+  doc.descendants((node) => {
+    if (node.type.name === 'image') known.add(String(node.attrs.src));
+  });
+  return known;
+}
+
+const textOf = ({ content }: Slice) => content.textBetween(0, content.size).trim();
+
+function hasImage({ content }: Slice): boolean {
+  let found = false;
+  content.descendants((node) => {
+    found ||= node.type.name === 'image';
+  });
+  return found;
+}
+
+/** Menerima berkas gambar, membuang gambar luar, dan menjaga gambar terpilih agar tidak tertimpa ketikan. */
+const ImageHandling = Extension.create<ImageEvents>({
   name: 'imageHandling',
 
   addOptions() {
-    return { onFiles: () => undefined };
+    return ignoreImages;
   },
 
   addProseMirrorPlugins() {
     const { editor, options } = this;
+
+    /** Memberi tahu penulis. Benar bila tidak ada lagi yang tersisa untuk ditempel. */
+    const reportOutside = (state: EditorState, source: DataTransfer | null, slice: Slice) => {
+      const known = knownImages.getState(state) ?? new Set();
+      if (!cleanPastedHtml(source?.getData('text/html') ?? '', known).dropped) return false;
+      options.onOutsideImages();
+      return !textOf(slice) && !hasImage(slice);
+    };
+
     return [
-      new Plugin({
+      new Plugin<Set<string>>({
+        key: knownImages,
+        state: {
+          init: (_config, state) => rememberImages(new Set(), state.doc),
+          apply: (tr, known) => (tr.docChanged ? rememberImages(known, tr.doc) : known),
+        },
         props: {
+          clipboardParser: new PasteParser(editor.schema, DOMParser.fromSchema(editor.schema).rules),
+          transformPastedHTML(html, view) {
+            return cleanPastedHtml(html, knownImages.getState(view.state) ?? new Set()).html;
+          },
           handleTextInput(view, _from, _to, text) {
             if (!leaveImage(editor)) return false;
             view.dispatch(view.state.tr.insertText(text));
@@ -119,19 +176,21 @@ const ImageHandling = Extension.create<{ onFiles: OnFiles }>({
           handleKeyDown(_view, event) {
             return event.key === 'Enter' && leaveImage(editor);
           },
-          handlePaste(_view, event, slice) {
+          handlePaste(view, event, slice) {
             leaveImage(editor);
             const files = Array.from(event.clipboardData?.files ?? []);
-            if (files.length === 0) return false;
             // Word dan Excel menyertakan foto dari teks yang disalin. Teksnya yang dipakai.
             const isFormatted = event.clipboardData?.types.includes('text/html');
-            if (isFormatted && slice.content.textBetween(0, slice.content.size).trim()) return false;
+            if (files.length === 0 || (isFormatted && textOf(slice))) {
+              return reportOutside(view.state, event.clipboardData, slice);
+            }
             options.onFiles(editor, files);
             return true;
           },
-          handleDrop(view, event, _slice, moved) {
+          handleDrop(view, event, slice, moved) {
+            if (moved) return false;
             const files = Array.from(event.dataTransfer?.files ?? []);
-            if (moved || files.length === 0) return false;
+            if (files.length === 0) return reportOutside(view.state, event.dataTransfer, slice);
             const place = view.posAtCoords({ left: event.clientX, top: event.clientY });
             if (place) editor.commands.setTextSelection(place.pos);
             options.onFiles(editor, files);

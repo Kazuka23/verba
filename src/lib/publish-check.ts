@@ -1,11 +1,13 @@
 import type { ArticleFields, ArticleRecord, Category } from '../data';
-import { isEmptyContent } from './content';
+import { hasOutsideImage, isEmptyContent } from './content';
+import { safeImageSource } from './safe-url';
 
 export interface PublishProblem {
-  field: 'title' | 'content' | 'slug' | 'category';
+  field: 'title' | 'content' | 'cover' | 'slug' | 'category';
   message: string;
 }
 
+const OUTSIDE = 'berasal dari situs lain. Hapus, lalu unggah gambarnya dari perangkat Anda.';
 const VALID_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Hal yang harus dibereskan sebelum artikel boleh terbit. Kosong berarti siap. */
@@ -21,6 +23,11 @@ export function findPublishProblems(
   }
   if (isEmptyContent(fields.content)) {
     problems.push({ field: 'content', message: 'Isi artikel masih kosong.' });
+  } else if (hasOutsideImage(fields.content)) {
+    problems.push({ field: 'content', message: `Ada gambar di isi artikel ${OUTSIDE}` });
+  }
+  if (fields.cover && !safeImageSource(fields.cover.src)) {
+    problems.push({ field: 'cover', message: `Gambar utama ${OUTSIDE}` });
   }
   if (!categories.some((category) => category.id === fields.categoryId)) {
     problems.push({ field: 'category', message: 'Rubrik belum dipilih.' });
