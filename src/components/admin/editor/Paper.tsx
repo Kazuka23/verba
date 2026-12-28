@@ -42,7 +42,11 @@ export function Paper({ title, titleInvalid, onTitle, initialContent, onContent 
   }, []);
 
   const extensions = useMemo(
-    () => createExtensions((target, files) => void insertImages(target, files)),
+    () =>
+      createExtensions({
+        onFiles: (target, files) => void insertImages(target, files),
+        onOutsideImages: () => setUpload((current) => ({ ...current, error: OUTSIDE_IMAGE })),
+      }),
     [insertImages],
   );
   const [content] = useState(() => (initialContent.content?.length ? initialContent : ''));
@@ -50,6 +54,8 @@ export function Paper({ title, titleInvalid, onTitle, initialContent, onContent 
     extensions,
     content,
     editorProps,
+    // CSP menolak gaya yang disisipkan TipTap. Salinannya ada di Paper.module.css.
+    injectCSS: false,
     onUpdate: ({ editor: current }) => onContent(trimContent(current.getJSON() as ContentNode)),
   });
 
@@ -96,6 +102,9 @@ export function Paper({ title, titleInvalid, onTitle, initialContent, onContent 
     </section>
   );
 }
+
+const OUTSIDE_IMAGE =
+  'Gambar dari luar situs ini tidak ikut ditempel, karena bisa hilang sewaktu-waktu dan bisa melacak pembaca. Simpan gambarnya, lalu unggah lewat tombol Gambar.';
 
 const editorProps = {
   attributes: {

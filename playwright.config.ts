@@ -12,8 +12,9 @@ export default defineConfig({
     timezoneId: 'Asia/Jakarta',
   },
   webServer: {
-    // --ignore-lock: tetap jalan walau `npm run preview` sedang terbuka di jendela lain.
-    command: `npm run preview -- --port ${port} --ignore-lock`,
+    // Server lokal Cloudflare Pages, jadi header di dist/_headers ikut berlaku.
+    command: `npm run preview -- --port ${port}`,
+    env: { WRANGLER_SEND_METRICS: 'false' },
     port,
     reuseExistingServer: true,
   },

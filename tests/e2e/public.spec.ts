@@ -1,5 +1,5 @@
 import { CHANGE_KEY } from '../../src/data/demo/store';
-import { expect, openFresh, publish, test, writeArticle } from './helpers';
+import { expect, openFresh, publish, ready, test, writeArticle } from './helpers';
 
 const FIRST = '/artikel/sekolah-mengajari-kita-menjawab/';
 
@@ -62,6 +62,7 @@ test('tema mengikuti perangkat, bisa diganti, dan diingat', async ({ page }) => 
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   expect(await background()).toBe(dark);
+  await ready(page);
   await page.getByRole('button', { name: 'Ganti tema' }).click();
   expect(await background()).toBe(light);
 
@@ -76,6 +77,7 @@ test('tombol Bagikan menyalin alamat artikel', async ({ page, context }) => {
   // Chromium di Linux tidak punya menu berbagi. Dipastikan lagi supaya test ini tetap sama di mana pun.
   await page.addInitScript(() => delete (Navigator.prototype as { share?: unknown }).share);
   await page.goto(`${FIRST}?dari=beranda`);
+  await ready(page);
   await page.getByRole('button', { name: 'Bagikan' }).click();
   await expect(page.getByRole('button', { name: 'Tautan disalin' })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());

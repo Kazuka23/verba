@@ -73,6 +73,11 @@ export async function openFresh(page: Page, path: string) {
   await expect(page.locator('html')).not.toHaveAttribute('data-pending');
 }
 
+/** Menunggu tombol di halaman bisa dipakai. Sebelum itu, klik belum ada yang menangani. */
+export async function ready(page: Page) {
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+}
+
 export const editor = (page: Page) => ({
   title: page.getByRole('textbox', { name: 'Judul artikel' }),
   body: page.getByRole('textbox', { name: 'Isi artikel' }),

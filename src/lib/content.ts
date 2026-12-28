@@ -1,4 +1,5 @@
 import type { ContentNode } from '../data';
+import { safeImageSource } from './safe-url';
 
 const INLINE = new Set(['text', 'hardBreak']);
 
@@ -16,6 +17,12 @@ export function isEmptyContent(node: ContentNode): boolean {
   if (node.type === 'image') return false;
   if (node.text?.trim()) return false;
   return (node.content ?? []).every(isEmptyContent);
+}
+
+/** Benar bila ada gambar yang bukan dari situs ini dan bukan hasil unggahan. */
+export function hasOutsideImage(node: ContentNode): boolean {
+  if (node.type === 'image' && !safeImageSource(node.attrs?.src)) return true;
+  return (node.content ?? []).some(hasOutsideImage);
 }
 
 /** Membuang paragraf kosong di akhir, yang ditambahkan editor sebagai tempat kursor. */
