@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoSource } from '../../src/data/demo/source';
-import { contentToText, describeArticle, isEmptyContent, trimContent } from '../../src/lib/content';
+import { contentToText, isEmptyContent, trimContent } from '../../src/lib/content';
 import { fullDate, longDate, relativeDay, savedTime, shortDate } from '../../src/lib/dates';
 import { findPublishProblems } from '../../src/lib/publish-check';
 import { pickRelated } from '../../src/lib/related';
@@ -250,20 +250,5 @@ describe('syarat terbit', () => {
       const [problem] = findPublishProblems(makeFields({ slug }), [other], categories);
       expect(problem?.message).toContain('sudah dipakai');
     }
-  });
-});
-
-describe('deskripsi pratinjau tautan', () => {
-  it('memakai ringkasan bila ada', () => {
-    expect(describeArticle({ summary: ' Ringkas ', content: paragraph('Isi') })).toBe('Ringkas');
-  });
-  it('memakai kalimat pembuka bila ringkasan kosong', () => {
-    expect(describeArticle({ summary: '', content: paragraph('Isi pendek.') })).toBe('Isi pendek.');
-    const long = describeArticle({ summary: ' ', content: paragraph('kata '.repeat(100)) });
-    expect(long.length).toBeLessThanOrEqual(161);
-    expect(long).toMatch(/kata…$/);
-  });
-  it('tetap aman untuk artikel yang hanya berisi gambar', () => {
-    expect(describeArticle({ summary: '', content: { type: 'doc', content: [{ type: 'image' }] } })).toBe('');
   });
 });

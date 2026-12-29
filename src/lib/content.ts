@@ -12,23 +12,6 @@ export function contentToText(node: ContentNode): string {
   return parts.join(inline ? '' : ' ').trim();
 }
 
-/** Panjang deskripsi yang masih tampil utuh di WhatsApp dan Google. */
-const EXCERPT_LENGTH = 160;
-
-/** Deskripsi artikel untuk pratinjau tautan. Tanpa ringkasan, kalimat pembukanya yang dipakai. */
-export function describeArticle({ summary, content }: { summary: string; content: ContentNode }): string {
-  if (summary.trim()) return summary.trim();
-  const text = (content.content ?? [])
-    .filter(({ type }) => type === 'paragraph')
-    .map(contentToText)
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (text.length <= EXCERPT_LENGTH) return text;
-  const cut = text.slice(0, EXCERPT_LENGTH);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 0)) || cut}…`;
-}
-
 /** Kecepatan membaca santai, dalam kata per menit. */
 const WORDS_PER_MINUTE = 200;
 
