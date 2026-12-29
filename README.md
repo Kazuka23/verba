@@ -95,5 +95,5 @@ Aturan yang harus dijaga ada di `CLAUDE.md`.
 
 ## Sebelum situs dibuka untuk umum
 
-- Bila situs memakai domain sendiri, isi variabel lingkungan `SITE_URL` di Cloudflare dengan alamatnya. Tanpa itu, tautan di RSS mengarah ke `verba-syaban.pages.dev`.
+- Alamat resminya `https://verba.my.id`, ditulis di `astro.config.ts`. Bila domainnya berganti, ubah di sana.
 - Hapus `noindex` di `src/layouts/BaseLayout.astro` supaya situs bisa muncul di mesin pencari.

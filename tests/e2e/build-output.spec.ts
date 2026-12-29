@@ -19,6 +19,15 @@ test('setiap halaman berbahasa Indonesia dan meminta mesin pencari tidak mengind
   }
 });
 
+test('halaman publik menunjuk alamat resmi situs', () => {
+  const canonical = (page: string) =>
+    /<link rel="canonical" href="([^"]+)">/.exec(readFileSync(join('dist', page), 'utf8'))?.[1];
+  expect(canonical('index.html')).toBe('https://verba.my.id/');
+  expect(canonical('rubrik/opini/index.html')).toBe('https://verba.my.id/rubrik/opini/');
+  expect(canonical('404.html')).toBeUndefined();
+  expect(canonical('admin/index.html')).toBeUndefined();
+});
+
 test('folder referensi tidak ikut terbit', () => {
   const hash = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
   // Gambar contoh, huruf, dan logo memang dipakai situs. Sisanya tidak boleh ada di dist.
@@ -34,5 +43,6 @@ test('folder referensi tidak ikut terbit', () => {
 test('RSS memuat semua artikel terbit dengan tanda contoh', async ({ request }) => {
   const rss = await (await request.get('/rss.xml')).text();
   expect(rss.match(/<item>/g)).toHaveLength(8);
+  expect(rss).toContain('<link>https://verba.my.id/artikel/');
   expect(rss.match(/<title>\[Contoh\]/g)).toHaveLength(8);
 });

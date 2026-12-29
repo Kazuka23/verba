@@ -15,6 +15,9 @@ interface Props {
 }
 
 const { title, description, isPublic = false } = Astro.props;
+// Situs ini juga terbuka di www dan pages.dev. Tag ini menunjuk alamat resminya.
+const canonical =
+  isPublic && !Astro.url.pathname.startsWith('/404') ? new URL(Astro.url.pathname, Astro.site).href : null;
 const changeKey = isPublic ? data.changeKey : null;
 ---
 
@@ -26,6 +29,7 @@ const changeKey = isPublic ? data.changeKey : null;
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={routes.rss} />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
