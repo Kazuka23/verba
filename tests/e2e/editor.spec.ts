@@ -200,7 +200,7 @@ test('toolbar bisa dipakai dengan keyboard saja', async ({ page }) => {
   await expect(body.locator('strong')).toHaveText('teks');
   await tool('Tebal').focus();
   await page.keyboard.press('End');
-  await expect(tool('Huruf artikel')).toBeFocused();
+  await expect(tool('Huruf: Koran')).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(tool('Paragraf')).toBeFocused();
 
@@ -234,14 +234,14 @@ test('warna, stabilo, ukuran, letak, dan huruf tampil sama di halaman publik', a
   await tool('Coret').click();
   await pick('Rata teks', 'Rata tengah');
   await pick('Jarak baris', 'Renggang');
-  await pick('Huruf artikel', 'Klasik');
-  await expect(tool('Huruf artikel')).toHaveText('Huruf: Klasik');
+  await pick('Huruf: Koran', 'Klasik');
+  await expect(tool('Huruf: Klasik')).toBeVisible();
 
   // Pilihan bisa dibatalkan dan diulang.
   await tool('Urungkan').click();
-  await expect(tool('Huruf artikel')).toHaveText('Huruf: Koran');
+  await expect(tool('Huruf: Koran')).toBeVisible();
   await tool('Ulangi').click();
-  await expect(tool('Huruf artikel')).toHaveText('Huruf: Klasik');
+  await expect(tool('Huruf: Klasik')).toBeVisible();
 
   await page.keyboard.press('Control+End');
   await tool('Garis pemisah').click();
@@ -250,7 +250,7 @@ test('warna, stabilo, ukuran, letak, dan huruf tampil sama di halaman publik', a
   await expect(body.locator('ol li')).toHaveText('pertama');
   await saved();
   await page.reload();
-  await expect(tool('Huruf artikel')).toHaveText('Huruf: Klasik');
+  await expect(tool('Huruf: Klasik')).toBeVisible();
 
   await publish(page);
   await page.getByRole('link', { name: 'Lihat artikel' }).click();
