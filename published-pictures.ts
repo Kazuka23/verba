@@ -2,7 +2,9 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
+import sharp from 'sharp';
 import { PROJECT, storedPicture } from './src/data/supabase/project';
+import { SHARE_SIZE } from './src/lib/share-image';
 
 /** Alamat Supabase yang dipakai build ini. Hanya test yang menggantinya. */
 export const apiUrl = () => process.env.PUBLIC_SUPABASE_URL ?? PROJECT.url;
@@ -35,6 +37,19 @@ export function publishedPictures(): AstroIntegration {
         if (names.length > 0) await mkdir(join(root, 'gambar'), { recursive: true });
         for (const name of names) await writeFile(join(root, 'gambar', name), await download(name));
         logger.info(`${names.length} gambar artikel disalin`);
+
+        const shared = names.filter((name) => {
+          const target = `/bagikan/${name.replace(/\.\w+$/, '')}.jpg`;
+          return pages.some((page) => page.includes(target));
+        });
+        if (shared.length > 0) await mkdir(join(root, 'bagikan'), { recursive: true });
+        for (const name of shared) {
+          await sharp(join(root, 'gambar', name))
+            .resize({ ...SHARE_SIZE, fit: 'cover' })
+            .flatten({ background: '#fff' })
+            .jpeg({ quality: 80 })
+            .toFile(join(root, 'bagikan', name.replace(/\.\w+$/, '.jpg')));
+        }
 
         // Gambar contoh hanya diperlukan oleh artikel contoh.
         if (!pages.some((page) => page.includes('/contoh/'))) {

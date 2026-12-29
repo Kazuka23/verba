@@ -9,7 +9,7 @@ function filesIn(folder: string): string[] {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
-test('setiap halaman berbahasa Indonesia dan meminta mesin pencari tidak mengindeksnya', () => {
+test('setiap halaman berbahasa Indonesia, dan artikel contoh tidak pernah masuk mesin pencari', () => {
   const pages = filesIn('dist').filter((file) => file.endsWith('.html'));
   expect(pages.length).toBeGreaterThan(15);
   for (const page of pages) {

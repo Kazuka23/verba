@@ -11,6 +11,7 @@ const initial = await loadHome();
   title={pageTitle('Cari artikel')}
   description={`Cari artikel di ${SITE_NAME}.`}
   isPublic
+  hidden
 >
   <SearchPage client:load initial={initial} />
 </BaseLayout>

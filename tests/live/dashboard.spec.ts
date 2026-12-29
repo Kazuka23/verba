@@ -46,6 +46,28 @@ test('pembaca melihat artikel terbit tanpa menghubungi Supabase', async ({ page 
   expect(outside).toEqual([]);
 });
 
+test('halaman publik terbuka untuk mesin pencari dan punya pratinjau tautan', async ({ request }) => {
+  const read = async (path: string) => (await request.get(path)).text();
+  for (const path of ['/', '/rubrik/opini/', '/artikel/artikel-pertama/']) {
+    expect(await read(path), path).not.toContain('noindex');
+  }
+  for (const path of ['/admin/', '/admin/akun/', '/cari/', '/tidak-ada/']) {
+    expect(await read(path), path).toContain('noindex');
+  }
+  const article = await read('/artikel/artikel-pertama/');
+  expect(article).toContain('<meta property="og:title" content="Artikel pertama">');
+  const image = /property="og:image" content="https:\/\/verba\.my\.id(\/bagikan\/[^"]+\.jpg)"/.exec(article)?.[1];
+  const picture = await request.get(image ?? '/gambar-tidak-ditemukan');
+  expect(picture.headers()['content-type']).toBe('image/jpeg');
+  expect((await picture.body()).length).toBeLessThan(300_000);
+  expect((await request.get('/bagikan.png')).headers()['content-type']).toBe('image/png');
+
+  const sitemap = await read('/sitemap.xml');
+  expect(sitemap).toContain('<loc>https://verba.my.id/artikel/artikel-pertama/</loc>');
+  expect(sitemap).not.toMatch(/admin|rubrik\/sains/);
+  expect(await read('/robots.txt')).toContain('https://verba.my.id/sitemap.xml');
+});
+
 test('dashboard hanya terbuka untuk admin', async ({ page }) => {
   for (const path of ['/admin/', '/admin/editor/', '/admin/rubrik/', '/admin/akun/', '/admin/pratinjau/?id=x']) {
     await page.goto(path);
