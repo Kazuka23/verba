@@ -7,7 +7,7 @@ import { toggleTheme } from '../../lib/theme';
 import { isMixed, MixedSamples, sampleNotice } from '../article/sample';
 import button from '../ui/button.module.css';
 import { Icon } from '../ui/Icon';
-import { Logo } from '../ui/Logo';
+import { Comma, Logo } from '../ui/Logo';
 import { Notice } from '../ui/Notice';
 import styles from './SiteLayout.module.css';
 
@@ -99,12 +99,10 @@ function Footer() {
     <footer className={styles.footer}>
       <div>
         <p className={styles.owner}>
-          <img src="/msi-logo.svg" alt="" width="254" height="111" />
-          <span>Redaksi Verba Syaban</span>
+          <Comma className={styles.comma} />
+          <span>Verba</span>
         </p>
-        <nav aria-label="Kaki halaman">
-          <a href={routes.rss}>RSS</a>
-        </nav>
+        <p>Hak cipta © 2027</p>
       </div>
     </footer>
   );

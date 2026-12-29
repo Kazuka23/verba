@@ -113,19 +113,13 @@
 .owner {
   display: flex;
   align-items: center;
-  gap: 1rem;
-}
-.owner img {
-  width: 3.75rem;
-}
-.footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-}
-.footer a:hover {
-  text-decoration: underline;
+  gap: 0.75rem;
   color: var(--text);
+  font-weight: 700;
+}
+.comma {
+  height: 1.75rem;
+  color: var(--accent);
 }
 
 @media (max-width: 44rem) {
@@ -143,7 +137,6 @@
     margin-left: 0;
   }
   .footer > div {
-    flex-direction: column;
-    align-items: flex-start;
+    padding-block: 1.5rem 2rem;
   }
 }
