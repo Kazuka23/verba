@@ -79,8 +79,8 @@ const render = (article: Article) => pagesOf(article).map((page) => skeleton(ren
 describe('sisipan skrip di setiap isian artikel', () => {
   it('memeriksa semua isian artikel', () => {
     const tested = new Set(Object.keys(places).map((place) => place.split(/[ .]/)[0]));
-    // Sisanya bukan teks: tiga pilihan ya atau tidak, dan tanggal yang dibuat sistem.
-    const others = ['headline', 'pick', 'sample', 'publishedAt'];
+    // Sisanya bukan teks: tiga pilihan ya atau tidak, tanggal, dan angka dari sistem.
+    const others = ['headline', 'pick', 'sample', 'publishedAt', 'minutes'];
     expect([...tested, ...others].sort()).toEqual(Object.keys(makeArticle(1)).sort());
   });
 

@@ -1,4 +1,5 @@
 import type { Article, ArticleCard } from '../../data';
+import { FONTS, knownValue } from '../../lib/formats';
 import { longDate } from '../../lib/dates';
 import { routes } from '../../lib/routes';
 import { Cover } from '../ui/Cover';
@@ -20,7 +21,7 @@ interface Props {
 export function ArticleView({ article, related = [], preview = false }: Props) {
   return (
     <>
-      <article>
+      <article data-font={knownValue(FONTS, article.content.attrs?.font)}>
         <header className={styles.head}>
           {/* Pratinjau bisa dibuka sebelum rubriknya dipilih. */}
           <a
@@ -35,7 +36,10 @@ export function ArticleView({ article, related = [], preview = false }: Props) {
           <div className={styles.byline}>
             <p>
               <strong>{article.author}</strong>
-              <time dateTime={article.publishedAt}>{longDate(article.publishedAt)}</time>
+              <span className={styles.facts}>
+                <time dateTime={article.publishedAt}>{longDate(article.publishedAt)}</time>
+                <span>{article.minutes} menit baca</span>
+              </span>
             </p>
             <ShareButton title={article.title} disabled={preview} />
           </div>

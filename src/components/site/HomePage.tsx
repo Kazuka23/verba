@@ -39,7 +39,7 @@ function HomeSections({ layout, lead }: { layout: HomeLayout; lead: ArticleCard 
       {latest.length > 0 && (
         <div className={picks.length > 0 ? styles.columns : styles.band}>
           <section>
-            <h2>Terbaru</h2>
+            <h2 className={styles.label}>Terbaru</h2>
             <ArticleRows articles={latest} />
           </section>
           {picks.length > 0 && <Picks articles={picks} />}
@@ -90,7 +90,7 @@ function SideList({ articles }: { articles: ArticleCard[] }) {
 function Picks({ articles }: { articles: ArticleCard[] }) {
   return (
     <aside className={styles.picks}>
-      <h2>Pilihan penulis</h2>
+      <h2 className={styles.label}>Pilihan penulis</h2>
       <ul>
         {articles.map((article) => (
           <li key={article.id}>
@@ -110,7 +110,7 @@ function Blocks({ blocks }: { blocks: HomeBlock[] }) {
     <div className={blocks.length === 2 ? styles.pair : styles.blocks}>
       {blocks.map(({ category, articles }) => (
         <section key={category.id} className={styles.block}>
-          <h2>{category.name}</h2>
+          <h2 className={styles.label}>{category.name}</h2>
           {articles.map((article, index) => (
             <a key={article.id} href={routes.article(article.slug)}>
               {index === 0 && <Cover cover={article.cover} />}

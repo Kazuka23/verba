@@ -2,14 +2,24 @@ import type { Command, Editor } from '@tiptap/core';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import type { Picture } from '../../../data';
 
-export type Block = 'paragraph' | 'heading' | 'quote' | 'list' | 'code';
+export type Block =
+  | 'paragraph'
+  | 'heading'
+  | 'subheading'
+  | 'quote'
+  | 'list'
+  | 'numbers'
+  | 'code';
 
 /** Bentuk blok di posisi kursor. Paragraf di dalam kutipan dihitung sebagai kutipan. */
 export function currentBlock(editor: Editor): Block | null {
   if (editor.isActive('blockquote')) return 'quote';
-  if (editor.isActive('bulletList') || editor.isActive('orderedList')) return 'list';
+  if (editor.isActive('bulletList')) return 'list';
+  if (editor.isActive('orderedList')) return 'numbers';
   if (editor.isActive('codeBlock')) return 'code';
-  if (editor.isActive('heading')) return 'heading';
+  if (editor.isActive('heading')) {
+    return editor.isActive('heading', { level: 3 }) ? 'subheading' : 'heading';
+  }
   if (editor.isActive('paragraph')) return 'paragraph';
   return null;
 }
@@ -22,8 +32,10 @@ export function toggleBlock(editor: Editor, block: Block): void {
   const chain = editor.chain().focus().setParagraph().clearNodes();
   if (!isActive) {
     if (block === 'heading') chain.setHeading({ level: 2 });
+    if (block === 'subheading') chain.setHeading({ level: 3 });
     if (block === 'quote') chain.setBlockquote();
     if (block === 'list') chain.toggleBulletList();
+    if (block === 'numbers') chain.toggleOrderedList();
     if (block === 'code') chain.command(joinAsCode);
   }
   chain.run();

@@ -6,6 +6,7 @@ declare
   admin uuid := gen_random_uuid(); writer uuid := gen_random_uuid(); other uuid := gen_random_uuid();
   a uuid; b uuid; w uuid; cat uuid; n int; old_drafts int; old_articles int; msg text := '';
   good jsonb := '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Halo","marks":[{"type":"link","attrs":{"href":"https://contoh.com"}}]}]}]}';
+  styled jsonb := '{"type":"doc","attrs":{"font":"classic"},"content":[{"type":"paragraph","attrs":{"align":"center","spacing":null},"content":[{"type":"text","text":"x","marks":[{"type":"color","attrs":{"name":"red"}},{"type":"highlight","attrs":{"name":"yellow"}},{"type":"size","attrs":{"name":"large"}},{"type":"underline"},{"type":"strike"}]}]},{"type":"horizontalRule"}]}';
   bad jsonb;
 begin
   insert into auth.users(id, email) values
@@ -28,6 +29,9 @@ begin
   update public.drafts set title='RAHASIA' where id=a;
   assert (select title from public.articles where id=a)='A', 'suntingan tidak bocor';
 
+  update public.drafts set content=styled where id=b; perform public.publish_article(b);
+  assert (select content from public.articles where id=b)=styled, 'format baru diterima';
+
   -- isi berbahaya ditolak saat terbit
   foreach bad in array array[
     '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"x","marks":[{"type":"link","attrs":{"href":"javascript:alert(1)"}}]}]}]}',
@@ -36,6 +40,10 @@ begin
     '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"x","marks":[{"type":"link"}]}]}]}',
     '{"type":"doc","content":[{"type":"image","attrs":{"src":"https://evil.example/a.png"}}]}',
     '{"type":"doc","content":[{"type":"image"}]}',
+    '{"type":"doc","attrs":{"font":"url(//evil.example)"},"content":[]}',
+    '{"type":"doc","content":[{"type":"paragraph","attrs":{"align":"justify;x"}}]}',
+    '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"x","marks":[{"type":"color","attrs":{"name":"#fff"}}]}]}]}',
+    '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"x","marks":[{"type":"size","attrs":{"name":["large"]}}]}]}]}',
     '{"type":"doc","content":[{"type":"iframe"}]}', '{"type":"doc","content":{}}', '{"type":"text","text":"x"}', '{}'
   ]::jsonb[] loop
     begin

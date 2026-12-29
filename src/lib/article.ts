@@ -1,5 +1,5 @@
 import type { Article, ArticleCard, ArticleFields, ArticleRecord, Category } from '../data';
-import { emptyContent } from './content';
+import { emptyContent, readingMinutes } from './content';
 
 /** Menggabungkan isian penulis dengan rubriknya menjadi artikel siap tampil. */
 export function buildArticle(
@@ -21,6 +21,7 @@ export function buildArticle(
     pick: fields.pick,
     sample: fields.sample,
     publishedAt,
+    minutes: readingMinutes(fields.content),
     content: fields.content,
   };
 }

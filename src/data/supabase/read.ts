@@ -1,3 +1,4 @@
+import { readingMinutes } from '../../lib/content';
 import type { Article, Category, ContentNode, Cover } from '../types';
 import { DataError } from '../types';
 import { PROJECT } from './project';
@@ -36,7 +37,7 @@ export const readArticles = () => cached(ARTICLES, async () => (await read<Artic
 export const readCategories = () => cached(CATEGORIES, () => read<Category>(CATEGORIES));
 
 export function toArticle({ published_at, author, ...row }: ArticleRow): Article {
-  return { ...row, author: author.name, sample: false, publishedAt: published_at };
+  return { ...row, author: author.name, sample: false, publishedAt: published_at, minutes: readingMinutes(row.content) };
 }
 
 async function read<T>(path: string): Promise<T[]> {

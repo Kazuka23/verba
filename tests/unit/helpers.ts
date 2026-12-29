@@ -27,6 +27,7 @@ export function makeArticle(number: number, overrides: Partial<Article> = {}): A
     pick: false,
     sample: false,
     publishedAt: new Date(Date.UTC(2026, 11, 28) - number * 86_400_000).toISOString(),
+    minutes: 1,
     content: paragraph(`Isi artikel ${number}`),
     ...overrides,
   };

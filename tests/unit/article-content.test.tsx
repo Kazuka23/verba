@@ -5,6 +5,7 @@ import { createExtensions } from '../../src/components/admin/editor/extensions';
 import { ArticleContent } from '../../src/components/article/ArticleContent';
 import type { ContentNode } from '../../src/data';
 import { sampleRecords } from '../../src/data/demo/samples';
+import { trimContent } from '../../src/lib/content';
 
 const schema = getSchema(createExtensions());
 const render = (doc: ContentNode) => renderToStaticMarkup(<ArticleContent doc={doc} />);
@@ -29,6 +30,22 @@ const everything: [ContentNode, string][] = [
     '<p>biasa <strong>tebal</strong><em>miring</em><br/><code>kode</code>' +
       '<strong><a href="https://contoh.com" rel="noopener noreferrer">tautan</a></strong></p>',
   ],
+  [
+    p(
+      text('garis', { type: 'underline' }),
+      text('coret', { type: 'strike' }),
+      text('merah', { type: 'color', attrs: { name: 'red' } }),
+      text('stabilo', { type: 'highlight', attrs: { name: 'yellow' } }),
+      text('besar', { type: 'size', attrs: { name: 'large' } }),
+    ),
+    '<p><u>garis</u><s>coret</s><span data-color="red">merah</span>' +
+      '<mark data-highlight="yellow">stabilo</mark><span data-size="large">besar</span></p>',
+  ],
+  [
+    { type: 'paragraph', attrs: { align: 'center', spacing: 'loose' }, content: [text('tengah')] },
+    '<p data-align="center" data-spacing="loose">tengah</p>',
+  ],
+  [{ type: 'horizontalRule' }, '<hr/>'],
   [{ type: 'heading', attrs: { level: 2 }, content: [text('Dua')] }, '<h2>Dua</h2>'],
   [{ type: 'heading', attrs: { level: 3 }, content: [text('Tiga')] }, '<h3>Tiga</h3>'],
   [{ type: 'blockquote', content: [p(text('q'))] }, '<blockquote><p>q</p></blockquote>'],
@@ -83,6 +100,15 @@ describe('isi artikel di halaman publik', () => {
     );
   });
 
+  it('membuang nama format yang tidak dikenal', () => {
+    const attack = 'red"; background: url(//jahat.example)';
+    const marks = ['color', 'size', 'highlight'].map((type) => ({ type, attrs: { name: attack } }));
+    const attrs = { align: attack, spacing: attack, font: attack };
+    expect(render(doc({ type: 'paragraph', attrs, content: [text('a', ...marks)] }))).toBe(
+      '<p><span><span>a</span></span></p>',
+    );
+  });
+
   it('tidak menggambar paragraf kosong', () => {
     expect(render(doc(p(), p(text('a')), p(text(' ')), p()))).toBe('<p>a</p>');
   });
@@ -94,7 +120,7 @@ describe('artikel contoh', () => {
     (_id, content) => {
       const node = schema.nodeFromJSON(content);
       node.check();
-      expect(JSON.stringify(node.toJSON())).toBe(JSON.stringify(content));
+      expect(trimContent(node.toJSON() as ContentNode)).toEqual(content);
     },
   );
 });

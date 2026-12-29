@@ -1,7 +1,7 @@
 .head {
-  max-width: 56rem;
+  max-width: 46rem;
   margin-inline: auto;
-  padding-block: 2.5rem 1.5rem;
+  padding-block: 2.25rem 1.5rem;
 }
 .category {
   color: var(--accent);
@@ -12,15 +12,13 @@
   text-underline-offset: 0.16em;
 }
 .head h1 {
-  font-size: clamp(2.125rem, 5vw, 3.75rem);
-  line-height: 1.04;
+  font-size: clamp(2.125rem, 5vw, 3.25rem);
+  line-height: 1.07;
   margin: 0.5rem 0 1.125rem;
 }
 .summary {
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font: 400 1.3125rem/1.45 var(--font-text);
   color: var(--muted);
-  max-width: 62ch;
 }
 .byline {
   display: flex;
@@ -35,14 +33,18 @@
   display: block;
   font-weight: 650;
 }
-.byline time {
+/* Tanggal dan lama membaca. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.4;
 }
 .hero {
   --cover-ratio: 2/1;
-  max-width: 64rem;
+  max-width: 60rem;
   margin-inline: auto;
 }
 .hero figcaption {
@@ -51,20 +53,33 @@
   padding-top: 0.625rem;
 }
 .related {
-  border-top: 3px solid var(--text);
+  border-top: 4px double var(--rule);
   padding-block: 1rem 3rem;
 }
 .related h2 {
-  font-size: 1.5rem;
   margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  font: 700 0.875rem/1.4 var(--font-body);
+  letter-spacing: 0;
 }
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2rem;
+  gap: 3rem;
+}
+/* Garisnya di tengah celah, supaya semua kartu sama lebar. */
+.cards a + a {
+  position: relative;
+}
+.cards a + a::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -1.5rem;
+  border-left: 1px solid var(--border);
 }
 .cards h3 {
-  font-size: 1.1875rem;
+  font-size: 1.25rem;
   margin: 0.75rem 0 0.375rem;
 }
 
@@ -80,5 +95,13 @@
   }
   .cards {
     grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .cards a + a {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .cards a + a::before {
+    content: none;
   }
 }

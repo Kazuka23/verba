@@ -19,6 +19,8 @@ export function ImagePicker({ className, tabIndex, busy, onPick, children }: Pro
         type="button"
         className={className}
         tabIndex={tabIndex}
+        // Hanya di toolbar editor, yang berpindah tombol dengan panah.
+        data-tool={tabIndex === undefined ? undefined : ''}
         disabled={busy}
         onClick={() => input.current?.click()}
       >

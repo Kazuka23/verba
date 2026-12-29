@@ -1,33 +1,79 @@
+/* Browser hanya mengunduh huruf yang benar-benar dipakai di halaman. */
 @font-face {
-  font-family: 'Space Grotesk';
-  font-weight: 300 700;
+  font-family: 'Manuale';
+  font-weight: 300 800;
   font-display: swap;
-  src: url('../assets/fonts/space-grotesk.woff2') format('woff2');
+  src: url('../assets/fonts/manuale.woff2') format('woff2');
 }
 @font-face {
-  font-family: Archivo;
+  font-family: 'Source Serif 4';
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../assets/fonts/source-serif-4.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+  src: url('../assets/fonts/source-serif-4-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Libre Franklin';
   font-weight: 100 900;
   font-display: swap;
-  src: url('../assets/fonts/archivo.woff2') format('woff2');
+  src: url('../assets/fonts/libre-franklin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Libre Franklin';
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  src: url('../assets/fonts/libre-franklin-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader-italic.woff2') format('woff2');
 }
 
-/* Token warna, huruf, dan jarak. Nilainya mengikuti desain referensi. */
+/* Token warna, huruf, dan jarak. */
 :root {
   color-scheme: light dark;
-  --background: light-dark(#f5f4f1, #19191b);
-  --surface: light-dark(#fff, #242426);
-  --text: light-dark(#19191b, #f5f4f1);
-  --muted: light-dark(#515158, #a9a9ad);
+  --background: light-dark(#fff, #161618);
+  --surface: light-dark(#fff, #212124);
+  --text: light-dark(#121212, #ededed);
+  --muted: light-dark(#5a5a5a, #a9a9ad);
   --accent: light-dark(#182a49, #8fa9d6);
-  --on-accent: light-dark(#fff, #19191b);
-  --border: light-dark(#d5d2cc, #3d3d42);
+  --on-accent: light-dark(#fff, #161618);
+  --border: light-dark(#dcdcdc, #3d3d42);
+  /* Garis tegas pemisah bagian, seperti di koran. */
+  --rule: light-dark(#121212, #77777d);
   --field-border: light-dark(#8a877f, #77777d);
   --danger: light-dark(#9f2a2a, #f0a3a0);
   --hover: color-mix(in srgb, var(--accent) 8%, var(--background));
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-body: Archivo, system-ui, sans-serif;
+  --font-display: Manuale, Georgia, serif;
+  --font-text: 'Source Serif 4', Georgia, serif;
+  --font-body: 'Libre Franklin', system-ui, sans-serif;
   --font-code: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
-  --radius: 0.5rem;
+  --radius: 0.375rem;
+}
+/* Pilihan huruf per artikel. Tanpa pilihan, artikel memakai huruf di atas. */
+[data-font='classic'] {
+  --font-display: Newsreader, Georgia, serif;
+  --font-text: Newsreader, Georgia, serif;
+}
+[data-font='modern'] {
+  --font-display: var(--font-body);
+  --font-text: var(--font-body);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -72,9 +118,9 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.006em;
+  line-height: 1.16;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -126,4 +172,40 @@ button:disabled {
   to {
     visibility: visible;
   }
+}
+
+/* Warna teks dan stabilo. Dipakai isi artikel dan contoh di toolbar editor. */
+[data-color='red'] {
+  color: light-dark(#b3261e, #f2a19b);
+}
+[data-color='orange'] {
+  color: light-dark(#9a4a00, #f0b27a);
+}
+[data-color='green'] {
+  color: light-dark(#1f6b3a, #8fd0a4);
+}
+[data-color='blue'] {
+  color: light-dark(#1d4f9c, #9dbdf0);
+}
+[data-color='gray'] {
+  color: light-dark(#666, #a3a3a8);
+}
+mark,
+[data-highlight] {
+  padding: 0.05em 0.1em;
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-highlight='yellow'] {
+  background: light-dark(#fff0a3, #5c4f12);
+}
+[data-highlight='green'] {
+  background: light-dark(#d3efd5, #24502f);
+}
+[data-highlight='blue'] {
+  background: light-dark(#d6e6fb, #234469);
+}
+[data-highlight='pink'] {
+  background: light-dark(#fbdbe6, #64283f);
 }
