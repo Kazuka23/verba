@@ -33,6 +33,10 @@ export function explain(error: ApiError): Error {
   if (code === 'PGRST116') return new DataError('Artikel atau rubrik ini sudah dihapus.');
   if (code === '23503') return new DataError('Pilih rubrik tujuan untuk artikel di rubrik ini.');
   if (code === '23502') return new DataError('Rubrik belum dipilih.');
+  // Masih masuk, tetapi perannya tidak cukup. Masuk ulang tidak akan membantu.
+  if (code === '42501' && status === 403) {
+    return new DataError('Akun Anda tidak punya izin untuk melakukan ini.');
+  }
   if (code === '42501' || code.startsWith('PGRST30') || status === 401 || status === 403) {
     return new DataError(SIGNED_OUT);
   }

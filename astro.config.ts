@@ -4,8 +4,8 @@ import { cspHashes } from './csp-hashes';
 import { publishedPictures } from './published-pictures';
 
 export default defineConfig({
-  // Dipakai untuk alamat lengkap di RSS. Isi SITE_URL bila situs punya domain sendiri.
-  site: process.env.SITE_URL ?? 'https://verba-syaban.pages.dev',
+  // Alamat resmi situs, dipakai RSS dan tag canonical.
+  site: 'https://verba.my.id',
   output: 'static',
   integrations: [react(), publishedPictures(), cspHashes()],
 });

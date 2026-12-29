@@ -28,7 +28,7 @@ export async function seedPublished(page: Page, articles: Article[]) {
   const records = articles.map((article): ArticleRecord => {
     const { id, publishedAt, category, ...rest } = article;
     const fields = { ...rest, categoryId: category.id };
-    return { id, draft: fields, editedAt: publishedAt, live: { fields, publishedAt } };
+    return { id, author: 'Penulis Contoh', draft: fields, editedAt: publishedAt, live: { fields, publishedAt } };
   });
   await page.goto('/favicon.svg');
   await page.evaluate(

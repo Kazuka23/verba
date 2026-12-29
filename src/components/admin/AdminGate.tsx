@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState, type ReactNode, type SubmitEvent } from 'react';
-import { data, type Auth } from '../../data';
+import { data, type Auth, type Member } from '../../data';
 import { routes } from '../../lib/routes';
 import button from '../ui/button.module.css';
 import field from '../ui/field.module.css';
 import { Logo } from '../ui/Logo';
 import styles from './AdminGate.module.css';
+import { MemberContext } from './member';
 import { errorMessage } from './use-loaded';
 
 /**
- * Meminta admin masuk sebelum dashboard dibuka. Ini hanya kenyamanan: yang
+ * Meminta anggota redaksi masuk sebelum dashboard dibuka. Ini hanya kenyamanan: yang
  * benar-benar menjaga data adalah aturan di database.
  */
 export function AdminGate({ children }: { children: ReactNode }) {
@@ -18,6 +19,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
 interface State {
   kind: 'checking' | 'open' | 'closed' | 'offline';
   message: string;
+  member?: Member;
 }
 
 const EXPIRED = 'Sesi Anda sudah berakhir. Masuk lagi untuk melanjutkan.';
@@ -26,10 +28,10 @@ const EXPIRED = 'Sesi Anda sudah berakhir. Masuk lagi untuk melanjutkan.';
 async function look(auth: Auth): Promise<State> {
   try {
     const access = await auth.check();
-    if (access === 'admin') return { kind: 'open', message: '' };
     if (access === 'signed-out') return { kind: 'closed', message: '' };
+    if (access !== 'not-member') return { kind: 'open', message: '', member: access };
     await auth.signOut();
-    return { kind: 'closed', message: 'Akun ini bukan admin Verba.' };
+    return { kind: 'closed', message: 'Akun ini belum terdaftar di redaksi Verba.' };
   } catch (error) {
     return { kind: 'offline', message: errorMessage(error) };
   }
@@ -38,13 +40,13 @@ async function look(auth: Auth): Promise<State> {
 function Gate({ auth, children }: { auth: Auth; children: ReactNode }) {
   const [{ kind, message }, setState] = useState<State>({ kind: 'checking', message: '' });
   /** Setelah pernah terbuka, isinya tidak dibongkar lagi supaya tulisan tidak hilang. */
-  const [wasOpen, setWasOpen] = useState(false);
+  const [member, setMember] = useState<Member | null>(null);
 
   const check = useCallback(
     () =>
       look(auth).then((next) => {
         setState(next);
-        if (next.kind === 'open') setWasOpen(true);
+        if (next.member) setMember(next.member);
       }),
     [auth],
   );
@@ -78,10 +80,12 @@ function Gate({ auth, children }: { auth: Auth; children: ReactNode }) {
           {kind === 'closed' && <SignInForm auth={auth} message={message} onSignedIn={check} />}
         </main>
       )}
-      {wasOpen && (
-        <div className={styles.content} hidden={kind !== 'open'}>
-          {children}
-        </div>
+      {member && (
+        <MemberContext value={member}>
+          <div className={styles.content} hidden={kind !== 'open'}>
+            {children}
+          </div>
+        </MemberContext>
       )}
     </>
   );

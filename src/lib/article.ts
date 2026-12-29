@@ -7,6 +7,7 @@ export function buildArticle(
   fields: ArticleFields,
   publishedAt: string,
   category: Category,
+  author: string,
 ): Article {
   return {
     id,
@@ -14,6 +15,7 @@ export function buildArticle(
     title: fields.title,
     summary: fields.summary,
     category: { id: category.id, name: category.name, slug: category.slug },
+    author,
     cover: fields.cover,
     headline: fields.headline,
     pick: fields.pick,

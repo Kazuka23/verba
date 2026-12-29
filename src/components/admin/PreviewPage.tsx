@@ -19,7 +19,7 @@ async function loadPreview() {
   const { draft, live } = record;
   const category = categories.find((item) => item.id === draft.categoryId) ?? NO_CATEGORY;
   const publishedAt = live?.publishedAt ?? new Date().toISOString();
-  return { article: buildArticle(record.id, draft, publishedAt, category), categories };
+  return { article: buildArticle(record.id, draft, publishedAt, category, record.author), categories };
 }
 
 /** Draft dengan tampilan persis seperti halaman artikel. */

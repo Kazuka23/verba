@@ -21,6 +21,7 @@ export function makeArticle(number: number, overrides: Partial<Article> = {}): A
     title: `Artikel ${number}`,
     summary: `Ringkasan ${number}`,
     category,
+    author: 'Penulis Contoh',
     cover: null,
     headline: false,
     pick: false,

@@ -313,12 +313,15 @@ const samples: Sample[] = [
 ];
 
 /** Salinan baru setiap kali dipanggil. Draft contoh selalu tampak disunting hari ini. */
+export const SAMPLE_AUTHOR = 'Syaban Ibrahim';
+
 export function sampleRecords(now = new Date()): ArticleRecord[] {
   return samples.map(({ id, publishedAt, headline = false, pick = false, ...rest }) => {
     const fields = { ...rest, headline, pick, sample: true };
     return {
       id,
       draft: structuredClone(fields),
+      author: SAMPLE_AUTHOR,
       editedAt: publishedAt ?? now.toISOString(),
       live: publishedAt ? { fields, publishedAt } : null,
     };

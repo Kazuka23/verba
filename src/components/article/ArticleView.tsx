@@ -9,8 +9,6 @@ import prose from './prose.module.css';
 import { SampleTag } from './sample';
 import { ShareButton } from './ShareButton';
 
-const AUTHOR = 'Syaban Ibrahim';
-
 interface Props {
   article: Article;
   related?: ArticleCard[];
@@ -36,7 +34,7 @@ export function ArticleView({ article, related = [], preview = false }: Props) {
           {article.summary && <p className={styles.summary}>{article.summary}</p>}
           <div className={styles.byline}>
             <p>
-              <strong>{AUTHOR}</strong>
+              <strong>{article.author}</strong>
               <time dateTime={article.publishedAt}>{longDate(article.publishedAt)}</time>
             </p>
             <ShareButton title={article.title} disabled={preview} />

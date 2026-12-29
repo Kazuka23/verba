@@ -2,14 +2,14 @@
 import { HomePage } from '../components/site/HomePage';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadHome } from '../lib/page-data';
-import { SITE_NAME } from '../lib/titles';
+import { SITE_DESCRIPTION, SITE_NAME } from '../lib/titles';
 
 const initial = await loadHome();
 ---
 
 <BaseLayout
   title={SITE_NAME}
-  description="Tulisan Syaban Ibrahim tentang opini, teknologi, sains, dan ekonomi."
+  description={SITE_DESCRIPTION}
   isPublic
 >
   <HomePage client:load initial={initial} />

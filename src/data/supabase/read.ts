@@ -19,11 +19,12 @@ export interface ArticleRow {
   pick: boolean;
   published_at: string;
   category: Category;
+  author: { name: string };
 }
 
 const ARTICLES =
   'articles?select=id,slug,title,summary,cover,content,headline,pick,published_at,' +
-  'category:categories(id,name,slug)&order=published_at.desc';
+  'category:categories(id,name,slug),author:authors(name)&order=published_at.desc';
 const CATEGORIES = 'categories?select=id,name,slug&order=position,name';
 
 /*
@@ -34,8 +35,8 @@ const CATEGORIES = 'categories?select=id,name,slug&order=position,name';
 export const readArticles = () => cached(ARTICLES, async () => (await read<ArticleRow>(ARTICLES)).map(toArticle));
 export const readCategories = () => cached(CATEGORIES, () => read<Category>(CATEGORIES));
 
-export function toArticle({ published_at, ...row }: ArticleRow): Article {
-  return { ...row, sample: false, publishedAt: published_at };
+export function toArticle({ published_at, author, ...row }: ArticleRow): Article {
+  return { ...row, author: author.name, sample: false, publishedAt: published_at };
 }
 
 async function read<T>(path: string): Promise<T[]> {

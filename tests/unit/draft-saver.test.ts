@@ -18,7 +18,7 @@ function setUp(id: string | null = null) {
         calls.push({
           id: currentId,
           title: fields.title,
-          finish: () => resolve({ id: currentId ?? 'baru', draft: fields, editedAt: '', live: null }),
+          finish: () => resolve({ id: currentId ?? 'baru', author: '', draft: fields, editedAt: '', live: null }),
           fail: () => reject(new Error('penuh')),
         });
       }),

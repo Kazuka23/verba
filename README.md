@@ -57,12 +57,12 @@ Semua kode mengambil data dari `src/data`, dan ESLint menolak jalan lain. Isi mo
 - `supabase/`: data asli. `project.ts` berisi alamat project, `read.ts` bacaan publik, `source.ts` sisanya.
 - `demo/`: artikel contoh yang disimpan di browser, dipakai oleh test.
 
-Di database ada dua tabel dengan isi yang sama bentuknya. `drafts` diubah oleh autosave dan hanya bisa dibaca admin. `articles` berisi versi yang dilihat pembaca, dan baru berubah saat tombol Terbitkan atau Perbarui ditekan.
+Di database ada dua tabel dengan isi yang sama bentuknya. `drafts` diubah oleh autosave dan hanya bisa dibaca penulisnya dan admin. `articles` berisi versi yang dilihat pembaca, dan baru berubah saat tombol Terbitkan atau Perbarui ditekan.
 
 Urutan penerbitan:
 
 1. Dashboard memanggil fungsi database `publish_article`, yang menyalin draft ke `articles`.
-2. Dashboard memanggil Edge Function `publish-site`, yang memeriksa bahwa pemanggilnya admin, lalu memanggil Deploy Hook Cloudflare.
+2. Dashboard memanggil Edge Function `publish-site`, yang memeriksa bahwa pemanggilnya anggota redaksi, lalu memanggil Deploy Hook Cloudflare.
 3. Cloudflare menjalankan `npm run build`. Artikel dan gambarnya diambil dari Supabase dan menjadi berkas statis.
 
 Bila Supabase tidak bisa dihubungi, build sengaja gagal dan versi lama tetap online.
@@ -71,8 +71,16 @@ Bila Supabase tidak bisa dihubungi, build sengaja gagal dan versi lama tetap onl
 
 1. Jalankan `supabase/migrations` di project Supabase, lalu terbitkan `supabase/functions/publish-site`.
 2. Di Supabase, buat satu user di Authentication dan matikan pendaftaran user baru.
-3. Daftarkan user itu sebagai admin lewat SQL Editor: `insert into private.admins select id from auth.users where email = 'email-anda';`
+3. Daftarkan user itu sebagai admin lewat SQL Editor: `select private.add_writer('email-anda', 'Nama Anda', as_admin => true);`. Migration juga membuat nama "Syaban Ibrahim" untuk admin yang sudah ada.
 4. Di Cloudflare Pages, buat Deploy Hook untuk branch `main`. Simpan alamatnya sebagai secret `PAGES_DEPLOY_HOOK` di Edge Functions Supabase. Jangan simpan di repo.
+
+## Menambah penulis
+
+Penulis bisa menulis, menerbitkan, dan menghapus tulisannya sendiri. Draft orang lain, rubrik, headline, dan pilihan penulis hanya bisa diatur admin.
+
+1. Di Supabase, buka Authentication, lalu buat user dengan password sementara dan centang Auto Confirm.
+2. Di SQL Editor, jalankan `select private.add_writer('email-penulis', 'Nama Lengkap');`
+3. Minta penulisnya masuk di `/admin/`, lalu mengganti password di halaman Akun.
 
 ## Keamanan
 
@@ -85,16 +93,7 @@ Bila Supabase tidak bisa dihubungi, build sengaja gagal dan versi lama tetap onl
 
 Aturan yang harus dijaga ada di `CLAUDE.md`.
 
-## Pindah ke Supabase nanti
-
-1. Buat `src/data/supabase/source.ts` yang memenuhi `DataSource`, dengan `mode: 'live'`.
-2. Ganti nilai `data` di `src/data/index.ts`.
-3. Buat `changedSinceBuild()` selalu mengembalikan `true` dan isi `changeKey` dengan `null`, supaya artikel baru langsung terlihat tanpa build ulang.
-4. Hubungkan `onChange` ke Supabase Realtime. Editor memakainya agar dua tab yang membuka artikel yang sama tidak saling menimpa.
-5. Pasang login untuk `/admin` dan Row Level Security di Supabase. Mode demo tidak punya login, dan situs statis tidak bisa menyembunyikan halaman admin, jadi penjaganya harus di database.
-6. Izinkan alamat proyek Supabase di `connect-src` dan `img-src` pada `public/_headers`, dan alamat penyimpanan gambarnya di `safeImageSource`.
-
 ## Sebelum situs dibuka untuk umum
 
-- Bila situs memakai domain sendiri, isi variabel lingkungan `SITE_URL` di Cloudflare dengan alamatnya. Tanpa itu, tautan di RSS mengarah ke `verba-syaban.pages.dev`.
+- Alamat resminya `https://verba.my.id`, ditulis di `astro.config.ts`. Bila domainnya berganti, ubah di sana.
 - Hapus `noindex` di `src/layouts/BaseLayout.astro` supaya situs bisa muncul di mesin pencari.
