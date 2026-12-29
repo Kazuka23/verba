@@ -93,7 +93,7 @@ Penulis bisa menulis, menerbitkan, dan menghapus tulisannya sendiri. Draft orang
 
 Aturan yang harus dijaga ada di `CLAUDE.md`.
 
-## Sebelum situs dibuka untuk umum
+## Alamat dan mesin pencari
 
 - Alamat resminya `https://verba.my.id`, ditulis di `astro.config.ts`. Bila domainnya berganti, ubah di sana.
-- Hapus `noindex` di `src/layouts/BaseLayout.astro` supaya situs bisa muncul di mesin pencari.
+- Halaman publik sudah terbuka untuk mesin pencari. Dashboard, halaman cari, 404, dan mode demo tetap `noindex`.

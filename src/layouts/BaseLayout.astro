@@ -1,8 +1,9 @@
 ---
 import archivo from '../assets/fonts/archivo.woff2?url';
 import spaceGrotesk from '../assets/fonts/space-grotesk.woff2?url';
-import { data } from '../data';
+import { data, type Article } from '../data';
 import { routes } from '../lib/routes';
+import { SHARE_SIZE, shareImage } from '../lib/share-image';
 import { THEME_KEY } from '../lib/theme';
 import { SITE_NAME } from '../lib/titles';
 import '../styles/global.css';
@@ -12,12 +13,17 @@ interface Props {
   description?: string;
   /** Halaman publik menunggu data browser bila ada. Dashboard punya tanda muat sendiri. */
   isPublic?: boolean;
+  /** Halaman publik yang tidak berguna di hasil pencarian Google. */
+  hidden?: boolean;
+  article?: Article | null;
 }
 
-const { title, description, isPublic = false } = Astro.props;
+const { title, description, isPublic = false, hidden = false, article } = Astro.props;
 // Situs ini juga terbuka di www dan pages.dev. Tag ini menunjuk alamat resminya.
 const canonical =
   isPublic && !Astro.url.pathname.startsWith('/404') ? new URL(Astro.url.pathname, Astro.site).href : null;
+// Artikel contoh dan dashboard tidak pernah masuk mesin pencari.
+const isIndexed = canonical !== null && !hidden && data.mode === 'live';
 const changeKey = isPublic ? data.changeKey : null;
 ---
 
@@ -26,10 +32,28 @@ const changeKey = isPublic ? data.changeKey : null;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
+    {!isIndexed && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {
+      canonical && (
+        <>
+          <meta property="og:site_name" content={SITE_NAME} />
+          <meta property="og:locale" content="id_ID" />
+          <meta property="og:type" content={article ? 'article' : 'website'} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:title" content={article?.title ?? title} />
+          {description && <meta property="og:description" content={description} />}
+          <meta property="og:image" content={new URL(shareImage(article?.cover), Astro.site).href} />
+          <meta property="og:image:width" content={String(SHARE_SIZE.width)} />
+          <meta property="og:image:height" content={String(SHARE_SIZE.height)} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    {article && <meta property="article:published_time" content={article.publishedAt} />}
+    {article && <meta name="author" content={article.author} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={routes.rss} />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />

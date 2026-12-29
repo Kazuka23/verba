@@ -18,7 +18,8 @@ const { article } = initial;
 
 <BaseLayout
   title={article ? pageTitle(article.title) : SITE_NAME}
-  description={article?.summary}
+  description={article?.summary || undefined}
+  article={article}
   isPublic
 >
   <ArticlePage client:load slug={slug} initial={initial} />
