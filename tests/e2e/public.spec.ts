@@ -56,8 +56,8 @@ test('alamat yang salah menampilkan halaman 404 berbahasa Indonesia', async ({ p
 
 test('tema mengikuti perangkat, bisa diganti, dan diingat', async ({ page }) => {
   const background = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-  const light = 'rgb(245, 244, 241)';
-  const dark = 'rgb(25, 25, 27)';
+  const light = 'rgb(255, 255, 255)';
+  const dark = 'rgb(22, 22, 24)';
 
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');

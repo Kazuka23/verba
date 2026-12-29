@@ -14,6 +14,7 @@ export function ArticleMeta({ article, showCategory = true }: Props) {
     <p className={styles.meta}>
       {showCategory && <b>{article.category.name}</b>}
       <time dateTime={article.publishedAt}>{shortDate(article.publishedAt)}</time>
+      <span>{article.minutes} menit baca</span>
       <SampleTag article={article} />
     </p>
   );

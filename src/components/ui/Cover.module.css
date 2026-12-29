@@ -1,5 +1,4 @@
 .cover {
-  border-radius: 4px;
   aspect-ratio: var(--cover-ratio, 16/9);
   object-fit: cover;
 }

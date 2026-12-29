@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/core';
-import { EditorContent, useEditor } from '@tiptap/react';
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { useCallback, useMemo, useState } from 'react';
 import { data, type ContentNode } from '../../../data';
 import { trimContent } from '../../../lib/content';
@@ -7,6 +7,7 @@ import prose from '../../article/prose.module.css';
 import { errorMessage } from '../use-loaded';
 import { insertPicture } from './blocks';
 import { createExtensions } from './extensions';
+import { currentFont } from './formats';
 import { ImagePanel } from './ImagePanel';
 import { LinkPanel } from './LinkPanel';
 import styles from './Paper.module.css';
@@ -59,6 +60,8 @@ export function Paper({ title, titleInvalid, onTitle, initialContent, onContent 
     onUpdate: ({ editor: current }) => onContent(trimContent(current.getJSON() as ContentNode)),
   });
 
+  const font = useEditorState({ editor, selector: () => currentFont(editor) });
+
   return (
     <section className={styles.paper} aria-label="Tulisan">
       <div className={styles.tools}>
@@ -79,7 +82,7 @@ export function Paper({ title, titleInvalid, onTitle, initialContent, onContent 
           </p>
         )}
       </div>
-      <div className={styles.sheet}>
+      <div className={styles.sheet} data-font={font || undefined}>
         <div className={styles.title} data-text={title}>
           <textarea
             rows={1}

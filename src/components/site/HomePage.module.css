@@ -2,15 +2,16 @@
 .front {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  padding-block: 2rem 2.5rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--rule);
 }
 .lead > a {
   display: block;
 }
 .lead h1 {
-  font-size: clamp(1.875rem, 3.9vw, 3.25rem);
+  font-size: clamp(2rem, 3.9vw, 3.125rem);
   line-height: 1.06;
-  margin: 1.25rem 0 0.75rem;
+  margin: 1.125rem 0 0.75rem;
 }
 .lead > a:hover + div h1 {
   text-decoration: underline;
@@ -18,35 +19,40 @@
   text-underline-offset: 0.14em;
 }
 .summary {
-  font-size: 1.125rem;
+  font: 400 1.125rem/1.5 var(--font-text);
   color: var(--muted);
   max-width: 60ch;
   margin-bottom: 0.75rem;
 }
 .front .lead {
-  padding-right: 2rem;
+  padding-right: 1.5rem;
   border-right: 1px solid var(--border);
 }
 
 /* Hanya ada satu artikel: gambar dan teks berdampingan agar tetap muat di satu layar. */
 .solo {
-  padding-block: 2rem 3.5rem;
+  padding-block: 1.5rem;
+  margin-bottom: 3rem;
+  border-bottom: 1px solid var(--rule);
 }
 .solo .lead {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 2.5rem;
-  align-items: center;
+  gap: 1.5rem;
+}
+.solo .lead > div {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--border);
 }
 .solo .lead h1 {
   margin-top: 0;
 }
 
 .side {
-  padding-left: 2rem;
+  padding-left: 1.5rem;
 }
 .side li {
-  padding-block: 1.125rem;
+  padding-block: 1rem;
   border-bottom: 1px solid var(--border);
 }
 .side li:first-child {
@@ -57,50 +63,49 @@
   padding-bottom: 0;
 }
 .side h2 {
-  font-size: 1.25rem;
-  margin-bottom: 0.5rem;
+  font-size: 1.3125rem;
+  margin-bottom: 0.375rem;
 }
 .side h2:not(:first-child) {
-  margin-top: 0.875rem;
+  margin-top: 0.75rem;
+}
+
+/* Nama bagian: kecil dan tegas, supaya judul artikel yang menonjol. */
+.label {
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  font: 700 0.875rem/1.4 var(--font-body);
+  letter-spacing: 0;
 }
 
 /* Terbaru dan Pilihan penulis */
 .band {
-  border-top: 3px solid var(--text);
-  padding-block: 1rem 3rem;
-}
-.band section > h2 {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
+  padding-block: 1.25rem 1.75rem;
 }
 .columns {
   composes: band;
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 4rem;
+  gap: 1.5rem;
 }
 .picks {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem 1.5rem;
-  align-self: start;
-}
-.picks h2 {
-  font-size: 1.5rem;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--border);
 }
 .picks li {
-  padding-block: 1rem;
+  padding-block: 0.875rem;
   border-top: 1px solid var(--border);
 }
 .picks li:first-child {
   border: 0;
+  padding-top: 0;
 }
 .picks li:last-child {
   padding-bottom: 0;
 }
 .picks h3 {
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   margin-bottom: 0.375rem;
 }
 
@@ -108,42 +113,40 @@
 .blocks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.5rem;
-  padding-bottom: 3.5rem;
+  gap: 3rem;
+  padding-block: 1.25rem 2.5rem;
+  border-top: 4px double var(--rule);
 }
 .pair {
   composes: blocks;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.block {
-  border-top: 3px solid var(--text);
-  padding-top: 1rem;
+/* Garisnya di tengah celah, supaya semua kolom sama lebar dan judulnya sejajar. */
+.block + .block {
+  position: relative;
 }
-.block h2 {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
+.block + .block::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -1.5rem;
+  border-left: 1px solid var(--border);
 }
 .block a {
   display: block;
 }
 .block h3 {
-  font-size: 1.25rem;
-  margin: 0.875rem 0 0.375rem;
+  font-size: 1.3125rem;
+  margin: 0.75rem 0 0.375rem;
 }
 .block a + a {
   border-top: 1px solid var(--border);
-  margin-top: 1rem;
+  margin-top: 0.875rem;
   padding-top: 0.125rem;
 }
 .block a + a h3 {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
 }
 
-@media (max-width: 60rem) {
-  .columns {
-    gap: 2.5rem;
-  }
-}
 @media (max-width: 44rem) {
   .front,
   .columns,
@@ -152,20 +155,33 @@
     grid-template-columns: 1fr;
   }
   .front {
-    padding-block: 1.25rem 2rem;
+    padding-block: 1.25rem;
   }
   .front .lead {
-    padding: 0 0 1.5rem;
+    padding: 0 0 1.25rem;
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
-  .solo {
-    padding-block: 1.25rem 2.5rem;
-  }
   .solo .lead {
-    gap: 1.25rem;
+    gap: 1rem;
+  }
+  .solo .lead > div {
+    padding-left: 0;
+    border-left: 0;
   }
   .side {
     padding: 1.25rem 0 0;
+  }
+  .blocks {
+    gap: 1.5rem;
+  }
+  .picks,
+  .block + .block {
+    padding: 1.25rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .block + .block::before {
+    content: none;
   }
 }

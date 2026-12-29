@@ -37,8 +37,8 @@
   min-width: 0;
   margin: 0;
   padding: 0;
-  font: 600 2.25rem/1.15 var(--font-display);
-  letter-spacing: -0.03em;
+  font: 700 2.375rem/1.12 var(--font-display);
+  letter-spacing: -0.006em;
   white-space: pre-wrap;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -63,7 +63,6 @@
   position: relative;
   min-height: 16rem;
   margin: 0;
-  font-size: 1.0625rem;
   /* Bawaan TipTap (break-spaces) memotong baris di tempat yang berbeda dari situs. */
   white-space: pre-wrap;
   font-variant-ligatures: none;
@@ -81,6 +80,7 @@
 .body figure {
   cursor: pointer;
 }
+.body :global(hr.ProseMirror-selectednode),
 .body :global(.ProseMirror-selectednode) img {
   outline: 3px solid var(--accent);
   outline-offset: 3px;

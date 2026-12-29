@@ -70,6 +70,8 @@ export interface ArticleCard {
   pick: boolean;
   sample: boolean;
   publishedAt: string;
+  /** Perkiraan lama membaca dalam menit. */
+  minutes: number;
 }
 
 export interface Article extends ArticleCard {

@@ -7,6 +7,7 @@ import { StarterKit } from '@tiptap/starter-kit';
 import { pictureAddress } from '../../../lib/picture-address';
 import { normalizeTypedLink, safeImageSource } from '../../../lib/safe-url';
 import { leaveImage } from './blocks';
+import { formatExtensions } from './formats';
 import { cleanPastedHtml, PasteParser } from './pasted-html';
 
 interface ImageEvents {
@@ -26,9 +27,8 @@ export function createExtensions(events: ImageEvents = ignoreImages) {
   return [
     StarterKit.configure({
       heading: { levels: [2, 3] },
-      horizontalRule: false,
-      strike: false,
-      underline: false,
+      // Diganti ArticleDocument, yang juga menyimpan pilihan huruf.
+      document: false,
       link: {
         openOnClick: false,
         defaultProtocol: 'https',
@@ -38,6 +38,7 @@ export function createExtensions(events: ImageEvents = ignoreImages) {
         shouldAutoLink: (url) => /^(https?:\/\/|www\.)/i.test(url),
       },
     }),
+    ...formatExtensions,
     ArticleImage.configure({ allowBase64: true }),
     Placeholder.configure({ placeholder: 'Tulis isi artikel di sini' }),
     ImageHandling.configure(events),

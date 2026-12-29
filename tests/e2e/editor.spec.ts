@@ -193,17 +193,79 @@ test('toolbar bisa dipakai dengan keyboard saja', async ({ page }) => {
   const { body, tool } = editor(page);
   await writeArticle(page, 'Uji keyboard', 'teks');
   await page.keyboard.press('Control+A');
-  await tool('Paragraf').focus();
-  await page.keyboard.press('ArrowRight');
+  await tool('Kutipan').focus();
   await page.keyboard.press('ArrowRight');
   await expect(tool('Tebal')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(body.locator('strong')).toHaveText('teks');
   await tool('Tebal').focus();
   await page.keyboard.press('End');
-  await expect(tool('Gambar')).toBeFocused();
+  await expect(tool('Huruf artikel')).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(tool('Paragraf')).toBeFocused();
+
+  // Daftar pilihan juga bisa dibuka, dipilih, dan ditutup tanpa mouse.
+  await tool('Warna teks').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitemradio', { name: 'Bawaan' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(body.locator('[data-color="red"]')).toHaveText('teks');
+  await expect(body).toBeFocused();
+  await tool('Stabilo').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(tool('Stabilo')).toBeFocused();
+});
+
+test('warna, stabilo, ukuran, letak, dan huruf tampil sama di halaman publik', async ({ page }) => {
+  const { body, tool, saved } = editor(page);
+  const pick = async (menu: string, option: string) => {
+    await tool(menu).click();
+    await page.getByRole('menuitemradio', { name: option }).click();
+  };
+  await writeArticle(page, 'Uji gaya', 'Teks penting');
+  await page.keyboard.press('Control+Shift+ArrowLeft');
+  await pick('Warna teks', 'Biru');
+  await pick('Stabilo', 'Kuning');
+  await pick('Ukuran teks', 'Besar');
+  await tool('Garis bawah').click();
+  await tool('Coret').click();
+  await pick('Rata teks', 'Rata tengah');
+  await pick('Jarak baris', 'Renggang');
+  await pick('Huruf artikel', 'Klasik');
+  await expect(tool('Huruf artikel')).toHaveText('Huruf: Klasik');
+
+  // Pilihan bisa dibatalkan dan diulang.
+  await tool('Urungkan').click();
+  await expect(tool('Huruf artikel')).toHaveText('Huruf: Koran');
+  await tool('Ulangi').click();
+  await expect(tool('Huruf artikel')).toHaveText('Huruf: Klasik');
+
+  await page.keyboard.press('Control+End');
+  await tool('Garis pemisah').click();
+  await tool('Daftar bernomor').click();
+  await page.keyboard.type('pertama');
+  await expect(body.locator('ol li')).toHaveText('pertama');
+  await saved();
+  await page.reload();
+  await expect(tool('Huruf artikel')).toHaveText('Huruf: Klasik');
+
+  await publish(page);
+  await page.getByRole('link', { name: 'Lihat artikel' }).click();
+  const article = page.getByRole('article');
+  await expect(article).toHaveAttribute('data-font', 'classic');
+  const first = article.locator('p[data-align="center"][data-spacing="loose"]');
+  await expect(first).toHaveText('Teks penting');
+  for (const part of ['[data-color="blue"]', 'mark[data-highlight="yellow"]', '[data-size="large"]', 'u', 's']) {
+    await expect(first.locator(part), part).toHaveText('penting');
+  }
+  await expect(first).toHaveCSS('font-family', /Newsreader/);
+  await expect(first).toHaveCSS('text-align', 'center');
+  await expect(article.locator('hr')).toHaveCount(1);
+  await expect(article.locator('ol li')).toHaveText('pertama');
+  await expect(article).toContainText('1 menit baca');
 });
 
 test('menekan tombol Kode lagi mengembalikan baris tanpa menyambungnya', async ({ page }) => {

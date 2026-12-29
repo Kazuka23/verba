@@ -1,6 +1,6 @@
 ---
-import archivo from '../assets/fonts/archivo.woff2?url';
-import spaceGrotesk from '../assets/fonts/space-grotesk.woff2?url';
+import franklin from '../assets/fonts/libre-franklin.woff2?url';
+import manuale from '../assets/fonts/manuale.woff2?url';
 import { data, type Article } from '../data';
 import { routes } from '../lib/routes';
 import { SHARE_SIZE, shareImage } from '../lib/share-image';
@@ -56,8 +56,8 @@ const changeKey = isPublic ? data.changeKey : null;
     {article && <meta name="author" content={article.author} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={routes.rss} />
-    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={spaceGrotesk} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={manuale} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={franklin} as="font" type="font/woff2" crossorigin />
     <script is:inline define:vars={{ THEME_KEY, changeKey }}>
       // Dijalankan sebelum halaman digambar, supaya tema tidak berkedip.
       try {
