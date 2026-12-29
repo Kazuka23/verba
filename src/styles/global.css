@@ -188,7 +188,7 @@ button:disabled {
   color: light-dark(#1d4f9c, #9dbdf0);
 }
 [data-color='gray'] {
-  color: light-dark(#666, #a3a3a8);
+  color: light-dark(#5f5f5f, #adadb2);
 }
 mark,
 [data-highlight] {
@@ -198,14 +198,14 @@ mark,
   box-decoration-break: clone;
 }
 [data-highlight='yellow'] {
-  background: light-dark(#fff0a3, #5c4f12);
+  background: light-dark(#fff0a3, #483d0c);
 }
 [data-highlight='green'] {
-  background: light-dark(#d3efd5, #24502f);
+  background: light-dark(#d3efd5, #1c4025);
 }
 [data-highlight='blue'] {
-  background: light-dark(#d6e6fb, #234469);
+  background: light-dark(#d6e6fb, #1c3a59);
 }
 [data-highlight='pink'] {
-  background: light-dark(#fbdbe6, #64283f);
+  background: light-dark(#fbdbe6, #542034);
 }

@@ -72,6 +72,7 @@ export function Toolbar({ editor, busy, onLink, onImage }: Props) {
       canRedo: editor.can().redo(),
     }),
   });
+  const fontLabel = `Huruf: ${FONTS.find(({ value }) => value === active.font)?.label}`;
   // Seperti toolbar pada umumnya: satu kali Tab untuk masuk, panah untuk berpindah.
   const [tabStop, setTabStop] = useState(0);
 
@@ -177,8 +178,8 @@ export function Toolbar({ editor, busy, onLink, onImage }: Props) {
     ],
     [
       {
-        label: 'Huruf artikel',
-        sign: <>Huruf: {FONTS.find(({ value }) => value === active.font)?.label}</>,
+        label: fontLabel,
+        sign: fontLabel,
         options: FONTS,
         value: active.font,
         onPick: (value) => setFont(editor, value),
