@@ -44,11 +44,8 @@ export function publishedPictures(): AstroIntegration {
         });
         if (shared.length > 0) await mkdir(join(root, 'bagikan'), { recursive: true });
         for (const name of shared) {
-          await sharp(join(root, 'gambar', name))
-            .resize({ ...SHARE_SIZE, fit: 'cover' })
-            .flatten({ background: '#fff' })
-            .jpeg({ quality: 80 })
-            .toFile(join(root, 'bagikan', name.replace(/\.\w+$/, '.jpg')));
+          const picture = await sharePicture(join(root, 'gambar', name));
+          await writeFile(join(root, 'bagikan', name.replace(/\.\w+$/, '.jpg')), picture);
         }
 
         // Gambar contoh hanya diperlukan oleh artikel contoh.
@@ -58,6 +55,27 @@ export function publishedPictures(): AstroIntegration {
       },
     },
   };
+}
+
+/** Gambar yang lebih tegak dari ini akan kehilangan terlalu banyak isi bila dipotong mendatar. */
+const MIN_RATIO = 1.3;
+
+/** Gambar pratinjau tautan. Poster tegak tampil utuh di atas versi buramnya sendiri. */
+export async function sharePicture(file: string): Promise<Uint8Array> {
+  const { width, height } = await sharp(file).metadata();
+  const filled = sharp(file).resize({ ...SHARE_SIZE, fit: 'cover' }).flatten({ background: '#fff' });
+  if (width / height >= MIN_RATIO) return filled.jpeg({ quality: 80 }).toBuffer();
+
+  const whole = await sharp(file)
+    .resize({ ...SHARE_SIZE, fit: 'inside' })
+    .flatten({ background: '#fff' })
+    .toBuffer();
+  return filled
+    .blur(30)
+    .modulate({ brightness: 0.6 })
+    .composite([{ input: whole }])
+    .jpeg({ quality: 80 })
+    .toBuffer();
 }
 
 async function download(name: string): Promise<Uint8Array> {

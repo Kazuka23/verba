@@ -3,6 +3,7 @@ import type { InferGetStaticParamsType } from 'astro';
 import { ArticlePage } from '../../components/site/ArticlePage';
 import { data } from '../../data';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { describeArticle } from '../../lib/content';
 import { loadArticle } from '../../lib/page-data';
 import { pageTitle, SITE_NAME } from '../../lib/titles';
 
@@ -18,7 +19,7 @@ const { article } = initial;
 
 <BaseLayout
   title={article ? pageTitle(article.title) : SITE_NAME}
-  description={article?.summary || undefined}
+  description={article ? describeArticle(article) : undefined}
   article={article}
   isPublic
 >
