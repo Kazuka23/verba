@@ -56,6 +56,7 @@ test('halaman publik terbuka untuk mesin pencari dan punya pratinjau tautan', as
   }
   const article = await read('/artikel/artikel-pertama/');
   expect(article).toContain('<meta property="og:title" content="Artikel pertama">');
+  expect(article).toMatch(/<meta property="og:description" content="[^"]+">/);
   const image = /property="og:image" content="https:\/\/verba\.my\.id(\/bagikan\/[^"]+\.jpg)"/.exec(article)?.[1];
   const picture = await request.get(image ?? '/gambar-tidak-ditemukan');
   expect(picture.headers()['content-type']).toBe('image/jpeg');

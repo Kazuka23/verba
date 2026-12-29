@@ -4,7 +4,7 @@ import { ArticlePage } from '../../components/site/ArticlePage';
 import { data } from '../../data';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadArticle } from '../../lib/page-data';
-import { pageTitle, SITE_NAME } from '../../lib/titles';
+import { pageTitle, SITE_DESCRIPTION, SITE_NAME } from '../../lib/titles';
 
 export async function getStaticPaths() {
   const articles = await data.listPublished();
@@ -18,7 +18,7 @@ const { article } = initial;
 
 <BaseLayout
   title={article ? pageTitle(article.title) : SITE_NAME}
-  description={article?.summary || undefined}
+  description={article?.summary.trim() || SITE_DESCRIPTION}
   article={article}
   isPublic
 >
