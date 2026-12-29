@@ -29,10 +29,9 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1rem;
-  padding-block: 1.5rem 1.25rem;
+  padding-block: 1.5rem 0.75rem;
 }
 .date {
-  color: var(--muted);
   font-size: 0.9375rem;
 }
 .logo svg {
@@ -50,8 +49,16 @@
   top: 0;
   z-index: 5;
   background: var(--background);
-  border-top: 1px solid var(--rule);
+}
+/* Garis ganda selebar isi halaman, bukan selebar layar. */
+.categories::after {
+  content: '';
+  display: block;
+  max-width: 80rem;
+  margin-inline: auto;
   border-bottom: 4px double var(--rule);
+  /* Garis dipotong di tepi yang sama dengan isi, lihat .wrap. */
+  clip-path: inset(0 clamp(1rem, 3vw, 2.5rem));
 }
 .categoryList {
   composes: wrap;
