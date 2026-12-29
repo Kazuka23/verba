@@ -8,7 +8,7 @@ const folder = 'supabase/migrations';
 const rules = readdirSync(folder)
   .sort()
   .map((file) => readFileSync(`${folder}/${file}`, 'utf8'))
-  .filter((sql) => sql.includes('function private.is_valid_node'))
+  .filter((sql) => sql.includes('function private.is_known_format'))
   .at(-1);
 
 test.each([

@@ -253,8 +253,9 @@ export function Toolbar({ editor, busy, onLink, onImage }: Props) {
   );
 }
 
-const ALIGN_ICONS: Record<string, 'left' | 'center' | 'right'> = {
+const ALIGN_ICONS: Record<string, 'left' | 'center' | 'right' | 'justify'> = {
   '': 'left',
   center: 'center',
   right: 'right',
+  justify: 'justify',
 };

@@ -6,7 +6,7 @@ declare
   admin uuid := gen_random_uuid(); writer uuid := gen_random_uuid(); other uuid := gen_random_uuid();
   a uuid; b uuid; w uuid; cat uuid; n int; old_drafts int; old_articles int; msg text := '';
   good jsonb := '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Halo","marks":[{"type":"link","attrs":{"href":"https://contoh.com"}}]}]}]}';
-  styled jsonb := '{"type":"doc","attrs":{"font":"classic"},"content":[{"type":"paragraph","attrs":{"align":"center","spacing":null},"content":[{"type":"text","text":"x","marks":[{"type":"color","attrs":{"name":"red"}},{"type":"highlight","attrs":{"name":"yellow"}},{"type":"size","attrs":{"name":"large"}},{"type":"underline"},{"type":"strike"}]}]},{"type":"horizontalRule"}]}';
+  styled jsonb := '{"type":"doc","attrs":{"font":"classic"},"content":[{"type":"paragraph","attrs":{"align":"justify","spacing":null},"content":[{"type":"text","text":"x","marks":[{"type":"color","attrs":{"name":"red"}},{"type":"highlight","attrs":{"name":"yellow"}},{"type":"size","attrs":{"name":"large"}},{"type":"underline"},{"type":"strike"}]}]},{"type":"horizontalRule"}]}';
   bad jsonb;
 begin
   insert into auth.users(id, email) values
