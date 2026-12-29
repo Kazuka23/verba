@@ -29,12 +29,19 @@ export function HomePage({ initial }: { initial: HomeData }) {
 }
 
 function HomeSections({ layout, lead }: { layout: HomeLayout; lead: ArticleCard }) {
-  const { side, latest, picks, blocks } = layout;
+  const { latest, picks, blocks } = layout;
+  // Dua artikel terakhir mengisi ruang di bawah headline, supaya kedua kolom sama tinggi.
+  const isFull = layout.side.length === 4;
+  const side = isFull ? layout.side.slice(0, 2) : layout.side;
+  const below = isFull ? layout.side.slice(2) : [];
   return (
     <>
       <section className={side.length > 0 ? styles.front : styles.solo}>
-        <Lead article={lead} />
-        {side.length > 0 && <SideList articles={side} />}
+        <div className={styles.main}>
+          <Lead article={lead} />
+          {below.length > 0 && <Below articles={below} />}
+        </div>
+        {side.length > 0 && <SideList articles={side} withCover={isFull ? 2 : 1} />}
       </section>
       {latest.length > 0 && (
         <div className={picks.length > 0 ? styles.columns : styles.band}>
@@ -50,18 +57,19 @@ function HomeSections({ layout, lead }: { layout: HomeLayout; lead: ArticleCard 
   );
 }
 
+/** Judul membentang di atas, lalu ringkasan di kiri dan gambar di kanan. */
 function Lead({ article }: { article: ArticleCard }) {
   const href = routes.article(article.slug);
   return (
-    <article className={styles.lead}>
+    <article className={article.summary ? styles.lead : styles.leadPlain}>
+      <h1>
+        <a href={href}>{article.title}</a>
+      </h1>
       {/* Tautan gambar mengulang tautan judul, jadi dilewati pembaca layar dan tombol Tab. */}
       <a href={href} tabIndex={-1} aria-hidden="true">
         <Cover cover={article.cover} priority />
       </a>
       <div>
-        <h1>
-          <a href={href}>{article.title}</a>
-        </h1>
         {article.summary && <p className={styles.summary}>{article.summary}</p>}
         <ArticleMeta article={article} />
       </div>
@@ -69,9 +77,23 @@ function Lead({ article }: { article: ArticleCard }) {
   );
 }
 
-function SideList({ articles }: { articles: ArticleCard[] }) {
-  // Satu atau dua artikel terlalu pendek di samping headline, jadi semuanya diberi gambar.
-  const withCover = articles.length <= 2 ? articles.length : 1;
+function Below({ articles }: { articles: ArticleCard[] }) {
+  return (
+    <ul className={styles.below}>
+      {articles.map((article) => (
+        <li key={article.id}>
+          <a href={routes.article(article.slug)}>
+            <h2>{article.title}</h2>
+            {article.summary && <p className={styles.summary}>{article.summary}</p>}
+            <ArticleMeta article={article} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SideList({ articles, withCover }: { articles: ArticleCard[]; withCover: number }) {
   return (
     <ul className={styles.side}>
       {articles.map((article, index) => (

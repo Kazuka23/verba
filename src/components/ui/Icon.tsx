@@ -13,6 +13,7 @@ const shapes = {
   left: <path d="M4 6h16M4 10h10M4 14h16M4 18h10" />,
   center: <path d="M4 6h16M7 10h10M4 14h16M7 18h10" />,
   right: <path d="M4 6h16M10 10h10M4 14h16M10 18h10" />,
+  justify: <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />,
   spacing: <path d="M12 6h9M12 12h9M12 18h9M5 5v14M2.5 7.5 5 5l2.5 2.500M2.5 16.5 5 19l2.5-2.5" />,
   size: <path d="M3 19 9 5l6 14M5.2 14h7.600M15 19l3-7 3 7M16 17h4" />,
   marker: <path d="m9 14 8.5-9 3 3-9 8.5-4 1zM4 21h16" />,

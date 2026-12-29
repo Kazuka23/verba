@@ -103,7 +103,7 @@ describe('sisipan skrip di setiap isian artikel', () => {
     const poisoned = withContent(p(link(value)), { type: 'image', attrs: images });
     expect(render({ ...plain, ...poisoned })).toEqual(render(plain));
 
-    // Tanpa gambar utama, satu-satunya gambar yang tersisa adalah logo di kaki halaman.
+    // Tanpa gambar utama, tidak ada gambar yang tersisa di halaman.
     const countImages = (cover: Article['cover']) =>
       render({ ...plain, cover }).map((page) => page.filter((item) => /^img\b/.test(item)).length);
     expect(countImages({ ...cover, src: value })).toEqual(countImages(null));

@@ -92,6 +92,11 @@
 .prose [data-align='right'] {
   text-align: right;
 }
+.prose [data-align='justify'] {
+  text-align: justify;
+  /* Memecah kata panjang bila browser mendukungnya, supaya celah antar kata tidak lebar. */
+  hyphens: auto;
+}
 .prose [data-spacing='tight'] {
   line-height: 1.35;
 }

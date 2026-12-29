@@ -1,7 +1,7 @@
 /*
  * Pilihan format di editor. Yang disimpan di artikel hanya namanya, bukan warna
  * atau ukuran mentah, jadi tampilannya bisa menyesuaikan mode terang dan gelap.
- * Daftar yang sama diperiksa database, lihat private.is_valid_node.
+ * Daftar yang sama diperiksa database, lihat private.is_known_format.
  */
 
 export interface Option {
@@ -34,6 +34,7 @@ export const ALIGNMENTS: Option[] = [
   { value: '', label: 'Rata kiri' },
   { value: 'center', label: 'Rata tengah' },
   { value: 'right', label: 'Rata kanan' },
+  { value: 'justify', label: 'Rata kanan kiri' },
 ];
 export const SPACINGS: Option[] = [
   { value: 'tight', label: 'Rapat' },

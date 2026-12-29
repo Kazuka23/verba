@@ -5,47 +5,76 @@
   padding-block: 1.5rem;
   border-bottom: 1px solid var(--rule);
 }
-.lead > a {
-  display: block;
+.lead {
+  display: grid;
+  grid-template: 'title title' auto 'text cover' 1fr / minmax(0, 1fr) minmax(0, 1.85fr);
+  gap: 1rem 1.25rem;
+  align-items: start;
+}
+/* Tanpa ringkasan, kolom kiri nyaris kosong. Gambarnya dibuat selebar judul. */
+.leadPlain {
+  composes: lead;
+  grid-template: 'title' auto 'cover' auto 'text' auto / minmax(0, 1fr);
 }
 .lead h1 {
-  font-size: clamp(2rem, 3.9vw, 3.125rem);
-  line-height: 1.06;
-  margin: 1.125rem 0 0.75rem;
+  grid-area: title;
+  font-size: clamp(2rem, 3.4vw, 2.875rem);
+  line-height: 1.1;
+  text-align: center;
 }
-.lead > a:hover + div h1 {
+.lead > a {
+  grid-area: cover;
+  display: block;
+}
+.lead > div {
+  grid-area: text;
+}
+.lead:has(> a:hover) h1 {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.14em;
 }
 .summary {
-  font: 400 1.125rem/1.5 var(--font-text);
+  font: 400 1.0625rem/1.5 var(--font-text);
   color: var(--muted);
-  max-width: 60ch;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.625rem;
 }
-.front .lead {
+.front .main {
   padding-right: 1.5rem;
   border-right: 1px solid var(--border);
 }
-
-/* Hanya ada satu artikel: gambar dan teks berdampingan agar tetap muat di satu layar. */
-.solo {
-  padding-block: 1.5rem;
-  margin-bottom: 3rem;
-  border-bottom: 1px solid var(--rule);
-}
-.solo .lead {
+/* Dua artikel berdampingan di bawah headline. */
+.below {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem;
+  margin-top: 1.5rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--border);
 }
-.solo .lead > div {
-  padding-left: 1.5rem;
+.below li + li {
+  position: relative;
+}
+.below li + li::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -1.5rem;
   border-left: 1px solid var(--border);
 }
-.solo .lead h1 {
-  margin-top: 0;
+.below .summary {
+  font-size: 1rem;
+  margin-bottom: 0.375rem;
+}
+.below h2 {
+  font-size: 1.3125rem;
+  margin-bottom: 0.375rem;
+}
+
+/* Hanya ada satu artikel. */
+.solo {
+  padding-block: 1.75rem 1.5rem;
+  margin-bottom: 3rem;
+  border-bottom: 1px solid var(--rule);
 }
 
 .side {
@@ -150,27 +179,39 @@
 @media (max-width: 44rem) {
   .front,
   .columns,
-  .blocks,
-  .solo .lead {
+  .blocks {
     grid-template-columns: 1fr;
+  }
+  .lead {
+    grid-template: 'title' auto 'cover' auto 'text' auto / minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+  .lead h1 {
+    text-align: left;
   }
   .front {
     padding-block: 1.25rem;
   }
-  .front .lead {
+  .front .main {
     padding: 0 0 1.25rem;
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
-  .solo .lead {
-    gap: 1rem;
-  }
-  .solo .lead > div {
-    padding-left: 0;
-    border-left: 0;
-  }
   .side {
     padding: 1.25rem 0 0;
+  }
+  .below {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+  }
+  .below li + li {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .below li + li::before {
+    content: none;
   }
   .blocks {
     gap: 1.5rem;

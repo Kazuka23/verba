@@ -268,6 +268,16 @@ test('warna, stabilo, ukuran, letak, dan huruf tampil sama di halaman publik', a
   await expect(article).toContainText('1 menit baca');
 });
 
+test('paragraf bisa dibuat rata kanan kiri', async ({ page }) => {
+  const { tool } = editor(page);
+  await writeArticle(page, 'Uji rata', 'Kalimat panjang yang diulang. '.repeat(12));
+  await tool('Rata teks').click();
+  await page.getByRole('menuitemradio', { name: 'Rata kanan kiri' }).click();
+  await publish(page);
+  await page.getByRole('link', { name: 'Lihat artikel' }).click();
+  await expect(page.locator('article p[data-align]')).toHaveCSS('text-align', 'justify');
+});
+
 test('menekan tombol Kode lagi mengembalikan baris tanpa menyambungnya', async ({ page }) => {
   const { body, tool } = editor(page);
   await writeArticle(page, 'Uji kode', 'baris satu');
