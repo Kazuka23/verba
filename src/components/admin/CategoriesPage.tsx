@@ -7,6 +7,7 @@ import { AdminGate } from './AdminGate';
 import { AdminLayout, ErrorBox } from './AdminLayout';
 import layout from './AdminLayout.module.css';
 import styles from './CategoriesPage.module.css';
+import { useIsAdmin } from './member';
 import { updateSite } from './site-update';
 import { errorMessage, useLoaded } from './use-loaded';
 
@@ -23,9 +24,18 @@ async function loadCategories() {
 
 export const CategoriesPage = () => (
   <AdminGate>
-    <Categories />
+    <AdminOnly />
   </AdminGate>
 );
+
+function AdminOnly() {
+  if (useIsAdmin()) return <Categories />;
+  return (
+    <AdminLayout current="categories">
+      <p className={layout.empty}>Rubrik hanya bisa diatur oleh admin.</p>
+    </AdminLayout>
+  );
+}
 
 function Categories() {
   const { value, error, reload } = useLoaded(loadCategories);

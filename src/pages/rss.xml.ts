@@ -2,13 +2,13 @@ import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { data } from '../data';
 import { routes } from '../lib/routes';
-import { SITE_NAME } from '../lib/titles';
+import { SITE_DESCRIPTION, SITE_NAME } from '../lib/titles';
 
 export const GET: APIRoute = async ({ site, url }) => {
   const articles = await data.listPublished();
   return rss({
     title: SITE_NAME,
-    description: 'Tulisan Syaban Ibrahim tentang opini, teknologi, sains, dan ekonomi.',
+    description: SITE_DESCRIPTION,
     site: site ?? url.origin,
     customData: '<language>id</language>',
     items: articles.map((article) => ({

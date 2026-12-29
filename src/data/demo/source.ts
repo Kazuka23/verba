@@ -10,7 +10,7 @@ import {
   type Category,
   type DataSource,
 } from '../types';
-import { sampleCategories, sampleRecords } from './samples';
+import { SAMPLE_AUTHOR, sampleCategories, sampleRecords } from './samples';
 import {
   CHANGE_KEY,
   clearMark,
@@ -76,6 +76,7 @@ export const demoSource: DataSource = {
       const existing = id ? existingRecord(await transaction.store.get(id)) : null;
       const record: ArticleRecord = {
         id: existing?.id ?? createId(),
+        author: existing?.author ?? SAMPLE_AUTHOR,
         draft: fields,
         editedAt: new Date().toISOString(),
         live: existing?.live ?? null,
@@ -238,7 +239,7 @@ async function readPublished(): Promise<Article[]> {
       if (!record.live) return [];
       const { fields, publishedAt } = record.live;
       const category = categories.find((item) => item.id === fields.categoryId);
-      return category ? [buildArticle(record.id, fields, publishedAt, category)] : [];
+      return category ? [buildArticle(record.id, fields, publishedAt, category, record.author)] : [];
     })
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }

@@ -100,7 +100,7 @@ function Footer() {
       <div>
         <p className={styles.owner}>
           <img src="/msi-logo.svg" alt="" width="254" height="111" />
-          <span>Ditulis oleh Syaban Ibrahim</span>
+          <span>Redaksi Verba Syaban</span>
         </p>
         <nav aria-label="Kaki halaman">
           <a href={routes.rss}>RSS</a>

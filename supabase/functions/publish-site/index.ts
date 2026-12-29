@@ -14,23 +14,23 @@ const answer = (status: number, code: string) =>
   Response.json({ code }, { status, headers: cors });
 
 /** Bertanya ke database dengan login pemanggil, jadi aturannya hanya ada di satu tempat. */
-async function isAdmin(request: Request): Promise<boolean> {
+async function isMember(request: Request): Promise<boolean> {
   const authorization = request.headers.get("authorization");
   const apikey = request.headers.get("apikey");
   if (!authorization || !apikey) return false;
-  const response = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/is_admin`, {
+  const response = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/my_profile`, {
     method: "POST",
     headers: { authorization, apikey, "content-type": "application/json" },
     body: "{}",
   });
-  return response.ok && (await response.json()) === true;
+  return response.ok && (await response.json()) !== null;
 }
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (request.method !== "POST") return answer(405, "method");
   try {
-    if (!(await isAdmin(request))) return answer(403, "not_admin");
+    if (!(await isMember(request))) return answer(403, "not_member");
     const hook = Deno.env.get("PAGES_DEPLOY_HOOK")?.trim() ?? "";
     if (!HOOK.test(hook)) return answer(503, "no_hook");
     const response = await fetch(hook, { method: "POST" });

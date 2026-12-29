@@ -11,6 +11,7 @@ type Row = Record<string, unknown> & { id: string };
 const PICTURE = '11111111-2222-4333-8444-555555555555.webp';
 const OPINI = '00000000-0000-4000-8000-000000000001';
 const SAINS = '00000000-0000-4000-8000-000000000002';
+const AUTHORS: Record<string, string> = { admin: 'Syaban Ibrahim', writer: 'Penulis Uji' };
 const FIRST = '00000000-0000-4000-8000-0000000000a1';
 
 interface State {
@@ -18,7 +19,8 @@ interface State {
   drafts: Row[];
   articles: Row[];
   pictures: Map<string, Buffer>;
-  tokens: Map<string, 'admin' | 'user'>;
+  tokens: Map<string, 'admin' | 'writer' | 'user'>;
+  password: string;
   builds: number;
   hook: boolean;
 }
@@ -38,6 +40,7 @@ function start(): State {
     },
     headline: false,
     pick: false,
+    author_id: 'admin',
   };
   const time = '2026-12-01T03:00:00+00:00';
   return {
@@ -49,6 +52,7 @@ function start(): State {
     articles: [{ ...fields, id: FIRST, published_at: time }],
     pictures: new Map([[PICTURE, readFileSync('public/contoh/gambar-2.webp')]]),
     tokens: new Map(),
+    password: 'benar',
     builds: 0,
     hook: true,
   };
@@ -71,8 +75,11 @@ async function bodyOf(request: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(parts);
 }
 
+const authorOf = (row: Row) => ({ name: AUTHORS[String(row.author_id)] });
+
 const withLive = (draft: Row) => ({
   ...draft,
+  author: authorOf(draft),
   live: state.articles.find(({ id }) => id === draft.id) ?? null,
 });
 
@@ -98,6 +105,7 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
   const json = () => JSON.parse(raw.toString() || '{}') as Record<string, unknown>;
   const token = request.headers.authorization?.replace('Bearer ', '') ?? '';
   const role = state.tokens.get(token);
+  const isMember = role === 'admin' || role === 'writer';
   const single = request.headers.accept?.includes('vnd.pgrst.object') ?? false;
   const id = url.searchParams.get('id')?.replace('eq.', '');
 
@@ -112,8 +120,9 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
 
   if (pathname === '/auth/v1/token') {
     const { email, password } = json();
-    const who = email === 'admin@verba.test' ? 'admin' : 'user';
-    if (password !== 'benar') {
+    const who =
+      email === 'admin@verba.test' ? 'admin' : email === 'penulis@verba.test' ? 'writer' : 'user';
+    if (password !== state.password) {
       return send(response, 400, { code: 'invalid_credentials', message: 'Invalid login credentials' });
     }
     const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -131,6 +140,12 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
   }
   if (pathname === '/auth/v1/logout') return send(response, 204);
 
+  if (pathname === '/auth/v1/user' && method === 'PUT') {
+    if (!role) return send(response, 401, denied);
+    state.password = String(json().password);
+    return send(response, 200, { id: role, aud: 'authenticated', app_metadata: {}, user_metadata: {} });
+  }
+
   const picture = pathname.split('/article-images/')[1];
   if (picture && method === 'GET') {
     const file = state.pictures.get(picture);
@@ -138,7 +153,7 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
     return response.end(file);
   }
   if (picture) {
-    if (role !== 'admin') return send(response, 403, denied);
+    if (!isMember) return send(response, 403, denied);
     const type = request.headers['content-type'] ?? '';
     const form = await new Response(new Uint8Array(raw), { headers: { 'content-type': type } }).formData();
     const file = [...form.values()].find((value) => value instanceof Blob);
@@ -148,7 +163,7 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
   }
 
   if (pathname === '/functions/v1/publish-site') {
-    if (role !== 'admin') return send(response, 403, { code: 'not_admin' });
+    if (!isMember) return send(response, 403, { code: 'not_member' });
     if (!state.hook) return send(response, 503, { code: 'no_hook' });
     state.builds += 1;
     return send(response, 200, { code: 'started' });
@@ -158,17 +173,21 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
   if (method === 'GET' && pathname === '/rest/v1/articles') {
     const rows = state.articles.map((row) => ({
       ...row,
+      author: authorOf(row),
       category: state.categories.find((category) => category.id === row.category_id),
     }));
     return send(response, 200, rows);
   }
   if (!role) return send(response, 401, denied);
-  if (pathname === '/rest/v1/rpc/is_admin') return send(response, 200, role === 'admin');
-  if (role !== 'admin') return send(response, 403, denied);
+  if (pathname === '/rest/v1/rpc/my_profile') {
+    return send(response, 200, isMember ? { name: AUTHORS[role], role } : null);
+  }
+  if (!isMember) return send(response, 403, denied);
+  const isMine = (row: Row) => role === 'admin' || row.author_id === role;
 
   if (pathname === '/rest/v1/rpc/publish_article') {
     const { article_id } = json();
-    const draft = state.drafts.find((row) => row.id === article_id);
+    const draft = state.drafts.find((row) => row.id === article_id && isMine(row));
     if (!draft) return send(response, 400, { code: 'P0002', message: 'draft_missing' });
     const before = state.articles.find((row) => row.id === article_id);
     const { edited_at: _, ...fields } = draft;
@@ -180,27 +199,29 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
     return send(response, 204);
   }
   if (pathname === '/rest/v1/articles' && method === 'DELETE') {
-    state.articles = state.articles.filter((row) => row.id !== id);
+    state.articles = state.articles.filter((row) => row.id !== id || !isMine(row));
     return send(response, 204);
   }
   if (pathname === '/rest/v1/drafts') {
     if (method === 'DELETE') {
+      if (!state.drafts.some((row) => row.id === id && isMine(row))) return send(response, 204);
       state.drafts = state.drafts.filter((row) => row.id !== id);
       state.articles = state.articles.filter((row) => row.id !== id);
       return send(response, 204);
     }
     if (method === 'POST' || method === 'PATCH') {
-      const old = state.drafts.find((row) => row.id === id);
+      const old = state.drafts.find((row) => row.id === id && isMine(row));
       if (method === 'PATCH' && !old) return send(response, 406, { code: 'PGRST116', message: '' });
       const saved = {
         ...(jsonb(json()) as Record<string, unknown>),
         id: old?.id ?? randomUUID(),
+        author_id: old?.author_id ?? role,
         edited_at: new Date().toISOString(),
       };
       state.drafts = [...state.drafts.filter((row) => row !== old), saved];
       return send(response, 200, withLive(saved));
     }
-    const rows = state.drafts.filter((row) => !id || row.id === id).map(withLive);
+    const rows = state.drafts.filter((row) => isMine(row) && (!id || row.id === id)).map(withLive);
     return send(response, 200, single ? rows[0] : rows);
   }
   send(response, 404, { message: `Tidak ditiru: ${method} ${pathname}` });

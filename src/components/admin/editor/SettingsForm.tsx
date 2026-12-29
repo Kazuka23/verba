@@ -6,6 +6,7 @@ import { Cover } from '../../ui/Cover';
 import field from '../../ui/field.module.css';
 import { Icon } from '../../ui/Icon';
 import { ImagePicker } from '../../ui/ImagePicker';
+import { useIsAdmin } from '../member';
 import { errorMessage } from '../use-loaded';
 import styles from './SettingsForm.module.css';
 
@@ -25,6 +26,7 @@ interface Props {
 /** Keterangan artikel di samping lembar tulisan. */
 export function SettingsForm(props: Props) {
   const { fields, categories, problems, isSample, liveSlug, onChange, onSlug, onSlugDone } = props;
+  const isAdmin = useIsAdmin();
   const isInvalid = (name: PublishProblem['field']) => problems.some((item) => item.field === name);
 
   return (
@@ -73,16 +75,20 @@ export function SettingsForm(props: Props) {
         )}
       </label>
       <div>
-        <Check
-          label="Jadikan headline"
-          checked={fields.headline}
-          onChange={(headline) => onChange({ headline })}
-        />
-        <Check
-          label="Pilihan penulis"
-          checked={fields.pick}
-          onChange={(pick) => onChange({ pick })}
-        />
+        {isAdmin && (
+          <>
+            <Check
+              label="Jadikan headline"
+              checked={fields.headline}
+              onChange={(headline) => onChange({ headline })}
+            />
+            <Check
+              label="Pilihan penulis"
+              checked={fields.pick}
+              onChange={(pick) => onChange({ pick })}
+            />
+          </>
+        )}
         {isSample && (
           <Check
             label="Beri label Contoh"

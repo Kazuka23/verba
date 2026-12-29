@@ -8,6 +8,7 @@ import {
   type ArticleRecord,
   type Category,
   type DataSource,
+  type Member,
 } from '../types';
 import { explain, SIGNED_OUT, type ApiError } from './errors';
 import { BUCKET, PICTURE_PATH, storedPicture } from './project';
@@ -28,10 +29,11 @@ interface FieldRow {
 interface DraftRow extends FieldRow {
   id: string;
   edited_at: string;
+  author: { name: string };
   live: (FieldRow & { published_at: string }) | null;
 }
 
-const RECORD = '*, live:articles(*)';
+const RECORD = '*, author:authors(name), live:articles(*)';
 
 const connect = async () => (await import('./client')).client;
 
@@ -181,9 +183,9 @@ export const supabaseSource: DataSource = {
       const client = await connect();
       const { data } = await client.auth.getSession();
       if (!data.session) return 'signed-out';
-      const result = await client.rpc('is_admin');
+      const result = await client.rpc('my_profile');
       if (result.status === 401) return 'signed-out';
-      return take(result) === true ? 'admin' : 'not-admin';
+      return (take(result) as Member | null) ?? 'not-member';
     },
 
     async signIn(email, password) {
@@ -198,6 +200,32 @@ export const supabaseSource: DataSource = {
         throw new DataError('Email akun ini belum dikonfirmasi di Supabase.');
       }
       throw explain({ message: error.message });
+    },
+
+    async changePassword(current, next) {
+      const client = await connect();
+      const { data } = await client.auth.getSession();
+      const email = data.session?.user.email;
+      if (!email) throw new DataError(SIGNED_OUT);
+      // Masuk ulang membuktikan bahwa yang mengganti memang pemilik akunnya.
+      const check = await client.auth.signInWithPassword({ email, password: current });
+      if (check.error?.code === 'invalid_credentials') {
+        throw new DataError('Password yang sekarang salah.');
+      }
+      const { error } = check.error
+        ? check
+        : await client.auth.updateUser({ password: next, current_password: current });
+      if (error?.code === 'same_password') {
+        throw new DataError('Password baru harus berbeda dari yang sekarang.');
+      }
+      if (error?.code === 'weak_password') {
+        throw new DataError('Password baru terlalu mudah ditebak. Buat yang lebih panjang.');
+      }
+      if (error?.status === 429) {
+        throw new DataError('Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.');
+      }
+      if (error) throw explain({ message: error.message });
+      await client.auth.signOut({ scope: 'others' });
     },
 
     signOut,
@@ -265,9 +293,10 @@ function tidy(name: string): string {
   return clean;
 }
 
-function toRecord({ live, ...draft }: DraftRow): ArticleRecord {
+function toRecord({ live, author, ...draft }: DraftRow): ArticleRecord {
   return {
     id: draft.id,
+    author: author.name,
     draft: toFields(draft),
     editedAt: draft.edited_at,
     live: live && { fields: toFields(live), publishedAt: live.published_at },

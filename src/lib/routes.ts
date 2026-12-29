@@ -10,6 +10,7 @@ export const routes = {
   adminEditor: (id?: string) => (id ? `/admin/editor/?id=${id}` : '/admin/editor/'),
   adminPreview: (id: string) => `/admin/pratinjau/?id=${id}`,
   adminCategories: '/admin/rubrik/',
+  adminAccount: '/admin/akun/',
 };
 
 /** Mengenali alamat artikel atau rubrik yang belum punya berkas HTML sendiri. */

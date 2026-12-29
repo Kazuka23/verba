@@ -50,6 +50,8 @@ export interface ArticleFields {
  */
 export interface ArticleRecord {
   id: string;
+  /** Nama penulisnya, tetap sama walaupun disunting admin. */
+  author: string;
   draft: ArticleFields;
   editedAt: string;
   live: { fields: ArticleFields; publishedAt: string } | null;
@@ -62,6 +64,7 @@ export interface ArticleCard {
   title: string;
   summary: string;
   category: Category;
+  author: string;
   cover: Cover | null;
   headline: boolean;
   pick: boolean;
@@ -78,11 +81,18 @@ export class DataError extends Error {
   override name = 'DataError';
 }
 
-export type Access = 'admin' | 'not-admin' | 'signed-out';
+/** Admin mengurus semuanya. Penulis hanya mengurus tulisannya sendiri. */
+export interface Member {
+  name: string;
+  role: 'admin' | 'writer';
+}
 
 export interface Auth {
-  check(): Promise<Access>;
+  /** `not-member` berarti sudah masuk, tetapi bukan anggota redaksi. */
+  check(): Promise<Member | 'not-member' | 'signed-out'>;
   signIn(email: string, password: string): Promise<void>;
+  /** Perangkat lain yang sedang masuk dengan akun ini ikut dikeluarkan. */
+  changePassword(current: string, next: string): Promise<void>;
   signOut(): Promise<void>;
   /** Sesi berakhir, sengaja atau tidak. Mengembalikan fungsi berhenti. */
   onSignedOut(listener: () => void): () => void;
@@ -136,7 +146,7 @@ export interface DataSource {
   pictureNow?(src: string): string;
   /** Meminta situs dibangun ulang supaya pembaca melihat perubahan terbaru. */
   updateSite?(): Promise<void>;
-  /** Bila ada, dashboard baru terbuka setelah admin masuk. */
+  /** Bila ada, dashboard baru terbuka setelah anggota redaksi masuk. */
   readonly auth?: Auth;
 
   /** Hanya ada di mode demo: kembali ke artikel contoh. */

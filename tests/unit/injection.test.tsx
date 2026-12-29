@@ -34,6 +34,7 @@ const places: Record<string, (value: string) => Partial<Article>> = {
   title: (title) => ({ title }),
   slug: (slug) => ({ slug }),
   summary: (summary) => ({ summary }),
+  author: (author) => ({ author }),
   'category.name': (name) => ({ category: { id: 'x', slug: 'x', name } }),
   'category.slug': (slug) => ({ category: { id: 'x', slug, name: 'X' } }),
   'cover.alt': (alt) => ({ cover: { ...cover, alt } }),

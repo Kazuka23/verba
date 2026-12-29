@@ -36,6 +36,7 @@ test('pembaca melihat artikel terbit tanpa menghubungi Supabase', async ({ page 
 
   await page.getByRole('link', { name: 'Artikel pertama' }).first().click();
   await expect(page.getByText('Isi yang sudah terbit.')).toBeVisible();
+  await expect(page.getByText('Syaban Ibrahim')).toBeVisible();
   const picture = page.locator('main img').first();
   await expect(picture).toHaveAttribute('src', /^\/gambar\//);
   await expect
@@ -46,7 +47,7 @@ test('pembaca melihat artikel terbit tanpa menghubungi Supabase', async ({ page 
 });
 
 test('dashboard hanya terbuka untuk admin', async ({ page }) => {
-  for (const path of ['/admin/', '/admin/editor/', '/admin/rubrik/', '/admin/pratinjau/?id=x']) {
+  for (const path of ['/admin/', '/admin/editor/', '/admin/rubrik/', '/admin/akun/', '/admin/pratinjau/?id=x']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: 'Masuk ke dashboard' }), path).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Dashboard' })).toHaveCount(0);
@@ -55,7 +56,7 @@ test('dashboard hanya terbuka untuk admin', async ({ page }) => {
   await signIn(page, 'admin@verba.test', 'salah');
   await expect(page.getByRole('alert')).toHaveText('Email atau password salah.');
   await signIn(page, 'orang@lain.test');
-  await expect(page.getByRole('alert')).toHaveText('Akun ini bukan admin Verba.');
+  await expect(page.getByRole('alert')).toHaveText('Akun ini belum terdaftar di redaksi Verba.');
   await signIn(page);
   await expect(page.getByRole('heading', { name: 'Artikel', exact: true })).toBeVisible();
   await expect(page.getByText('Mode demo')).toHaveCount(0);
@@ -161,4 +162,63 @@ test('situs yang gagal diperbarui diberitahukan dan bisa dicoba lagi', async ({ 
   await page.getByRole('button', { name: 'Coba lagi' }).click();
   await expect(page.getByText('Situs sedang diperbarui.')).toBeVisible();
   await expect.poll(async () => (await server()).builds).toBe(1);
+});
+
+test('penulis hanya mengurus tulisannya sendiri', async ({ page }) => {
+  await page.goto('/admin/');
+  await signIn(page, 'penulis@verba.test');
+  await expect(page.getByText('Belum ada artikel.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Rubrik' })).toHaveCount(0);
+
+  await page.goto('/admin/rubrik/');
+  await expect(page.getByText('Rubrik hanya bisa diatur oleh admin.')).toBeVisible();
+  await page.goto('/admin/editor/?id=00000000-0000-4000-8000-0000000000a1');
+  await expect(page.getByText('Artikel ini tidak ada.')).toBeVisible();
+
+  await page.goto('/admin/editor/');
+  const { title, body, category, status, saved } = editor(page);
+  await expect(title).toBeVisible();
+  await expect(page.getByLabel('Jadikan headline')).toHaveCount(0);
+  await expect(page.getByLabel('Pilihan penulis')).toHaveCount(0);
+  await title.fill('Tulisan kedua');
+  await body.click();
+  await page.keyboard.type('Isi tulisan kedua.');
+  await category.selectOption('Sains');
+  await saved();
+  await page.getByRole('button', { name: 'Pratinjau' }).click();
+  await expect(page.getByText('Penulis Uji')).toBeVisible();
+  await page.getByRole('link', { name: 'Kembali ke editor' }).click();
+  await page.getByRole('button', { name: 'Terbitkan' }).click();
+  await expect(status).toHaveText(/^Terbit \d/);
+  await expect.poll(async () => (await server()).builds).toBe(1);
+
+  // Admin melihat semuanya, lengkap dengan nama penulisnya.
+  await page.getByRole('button', { name: 'Keluar' }).click();
+  await signIn(page);
+  await expect(page.getByRole('listitem').filter({ hasText: 'Tulisan kedua' })).toContainText('Penulis Uji');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Artikel pertama' })).toContainText('Syaban Ibrahim');
+});
+
+test('mengganti password', async ({ page }) => {
+  await page.goto('/admin/akun/');
+  await signIn(page, 'penulis@verba.test');
+  await expect(page.getByText('Anda masuk sebagai Penulis Uji, penulis.')).toBeVisible();
+  const change = async (current: string, next: string, repeat = next) => {
+    await page.getByLabel('Password sekarang').fill(current);
+    await page.getByLabel('Password baru', { exact: false }).first().fill(next);
+    await page.getByLabel('Ulangi password baru').fill(repeat);
+    await page.getByRole('button', { name: 'Ganti password' }).click();
+  };
+  await change('salah', 'rahasia-baru');
+  await expect(page.getByRole('alert')).toHaveText('Password yang sekarang salah.');
+  await change('benar', 'rahasia-baru', 'rahasia-beda');
+  await expect(page.getByRole('alert')).toHaveText('Ulangi password baru dengan isi yang sama.');
+  await change('benar', 'rahasia-baru');
+  await expect(page.getByText('Password sudah diganti.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Keluar' }).click();
+  await signIn(page, 'penulis@verba.test', 'benar');
+  await expect(page.getByRole('alert')).toHaveText('Email atau password salah.');
+  await signIn(page, 'penulis@verba.test', 'rahasia-baru');
+  await expect(page.getByRole('heading', { name: 'Artikel', exact: true })).toBeVisible();
 });

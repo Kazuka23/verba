@@ -37,6 +37,8 @@ function ArticleList() {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Status>('all');
 
+  // Nama penulis baru berguna setelah ada lebih dari satu.
+  const showAuthor = new Set(value?.records.map((record) => record.author)).size > 1;
   const words = query.trim().toLowerCase();
   const visible = value?.records.filter(
     (record) =>
@@ -79,7 +81,12 @@ function ArticleList() {
       {value && visible && visible.length > 0 && (
         <ul className={layout.table}>
           {visible.map((record) => (
-            <ArticleItem key={record.id} record={record} categories={value.categories} />
+            <ArticleItem
+              key={record.id}
+              record={record}
+              categories={value.categories}
+              showAuthor={showAuthor}
+            />
           ))}
         </ul>
       )}
@@ -95,7 +102,13 @@ function ArticleList() {
   );
 }
 
-function ArticleItem({ record, categories }: { record: ArticleRecord; categories: Category[] }) {
+interface ItemProps {
+  record: ArticleRecord;
+  categories: Category[];
+  showAuthor: boolean;
+}
+
+function ArticleItem({ record, categories, showAuthor }: ItemProps) {
   const { draft, live, editedAt } = record;
   const title = draft.title.trim() || 'Tanpa judul';
   const category = categories.find((item) => item.id === draft.categoryId);
@@ -105,6 +118,7 @@ function ArticleItem({ record, categories }: { record: ArticleRecord; categories
         {title}
         {/* Spasi biasa: hilang sendiri kalau labelnya turun ke baris baru. */}
         {draft.sample && <> <span className={layout.tag}>Contoh</span></>}
+        {showAuthor && <small className={styles.note}>{record.author}</small>}
         {hasUnpublishedChanges(record) && (
           <small className={styles.note}>Ada perubahan yang belum terbit</small>
         )}

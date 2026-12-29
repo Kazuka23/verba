@@ -5,14 +5,16 @@ import { Logo } from '../ui/Logo';
 import { Notice } from '../ui/Notice';
 import styles from './AdminLayout.module.css';
 import { SignOut } from './AdminGate';
+import { useIsAdmin } from './member';
 import { SiteUpdateNotice } from './SiteUpdateNotice';
 
 interface Props {
-  current: 'articles' | 'categories';
+  current: 'articles' | 'categories' | 'account';
   children: ReactNode;
 }
 
 export function AdminLayout({ current, children }: Props) {
+  const isAdmin = useIsAdmin();
   const mark = (section: Props['current']) => (current === section ? 'page' : undefined);
   return (
     <>
@@ -26,9 +28,16 @@ export function AdminLayout({ current, children }: Props) {
             <a href={routes.admin} aria-current={mark('articles')}>
               Artikel
             </a>
-            <a href={routes.adminCategories} aria-current={mark('categories')}>
-              Rubrik
-            </a>
+            {isAdmin && (
+              <a href={routes.adminCategories} aria-current={mark('categories')}>
+                Rubrik
+              </a>
+            )}
+            {data.auth && (
+              <a href={routes.adminAccount} aria-current={mark('account')}>
+                Akun
+              </a>
+            )}
             <a href={routes.home}>Lihat situs</a>
             <SignOut />
           </nav>

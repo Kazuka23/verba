@@ -26,6 +26,11 @@ describe('pesan galat dari Supabase', () => {
     expect(explain({ message: 'x', status: 401 }).message).toBe(SIGNED_OUT);
   });
 
+  test('peran yang tidak cukup tidak dianggap sesi berakhir', () => {
+    const result = explain({ code: '42501', message: 'permission denied', status: 403 });
+    expect(result.message).toMatch(/tidak punya izin/);
+  });
+
   test('galat yang tidak dikenal tidak ditampilkan mentah', () => {
     expect(explain({ code: 'XX000', message: 'rahasia server' })).not.toBeInstanceOf(DataError);
   });

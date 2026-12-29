@@ -241,6 +241,7 @@ describe('syarat terbit', () => {
   it('menolak alamat yang dipakai draft maupun artikel terbit lain', () => {
     const other = {
       id: 'x',
+      author: '',
       draft: makeFields({ slug: 'draft-lain' }),
       editedAt: '',
       live: { fields: makeFields({ slug: 'terbit-lain' }), publishedAt: '' },
