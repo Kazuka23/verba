@@ -48,7 +48,7 @@ test('draft bisa dipratinjau, diterbitkan, lalu tampil di seluruh situs', async 
   await publish(page);
   await page.getByRole('link', { name: 'Lihat artikel' }).click();
   await expect(page).toHaveURL('/artikel/rahasia-tanah-liat/');
-  await expect(page).toHaveTitle('Rahasia tanah liat | Verba Syaban');
+  await expect(page).toHaveTitle('Rahasia tanah liat | Verba');
   await expect(page.getByRole('article')).toContainText('Tanah liat menyimpan air.');
 
   for (const path of ['/', '/rubrik/sains/', '/cari/?q=liat']) {

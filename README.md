@@ -1,6 +1,6 @@
 # verba
 
-Situs artikel Verba Syaban. Dibuat dengan Astro (statis), React, TypeScript, dan CSS Modules.
+Situs artikel Verba. Dibuat dengan Astro (statis), React, TypeScript, dan CSS Modules.
 
 Artikel ditulis di dashboard `/admin/` dan disimpan di Supabase. Halaman pembaca berupa berkas statis di Cloudflare Pages, jadi tetap terbuka walaupun Supabase sedang mati.
 
