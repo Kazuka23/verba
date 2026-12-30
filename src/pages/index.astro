@@ -2,13 +2,13 @@
 import { HomePage } from '../components/site/HomePage';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadHome } from '../lib/page-data';
-import { SITE_DESCRIPTION, SITE_NAME } from '../lib/titles';
+import { HOME_TITLE, SITE_DESCRIPTION } from '../lib/titles';
 
 const initial = await loadHome();
 ---
 
 <BaseLayout
-  title={SITE_NAME}
+  title={HOME_TITLE}
   description={SITE_DESCRIPTION}
   isPublic
 >

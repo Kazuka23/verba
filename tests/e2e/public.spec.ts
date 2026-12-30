@@ -5,8 +5,9 @@ const FIRST = '/artikel/sekolah-mengajari-kita-menjawab/';
 
 test('artikel bisa dibuka dari halaman depan dan rubrik', async ({ page }) => {
   await page.goto('/');
+  await expect(page).toHaveTitle('Verba | Opini & Artikel');
   await page.getByRole('navigation', { name: 'Rubrik' }).getByRole('link', { name: 'Sains' }).click();
-  await expect(page).toHaveTitle('Sains | Verba Syaban');
+  await expect(page).toHaveTitle('Sains | Verba');
   await page.getByRole('link', { name: /Sungai kecil di belakang sekolah/ }).click();
   await expect(page).toHaveURL('/artikel/sungai-kecil-menyimpan-data/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Sungai kecil');

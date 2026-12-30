@@ -1,4 +1,4 @@
-# Verba Syaban
+# Verba
 
 ## Security rules
 
